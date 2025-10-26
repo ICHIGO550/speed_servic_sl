@@ -1,0 +1,4268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vinil Products Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #1a1a1a;
+            color: #f5f5f5;
+            padding-top: 0!important;
+        }
+        .container {
+            max-width: 90%;
+            margin: 0rem auto 1rem auto;
+            background-color: #2a2a2a;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header-bg {
+            background-color: #383838;
+        }
+        .table-container {
+            overflow-x: auto;
+            max-height: 70vh; /* Altura máxima antes de que aparezca el scroll */
+            overflow-y: auto; /* Scroll vertical para la tabla */
+        }
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.75rem;
+        }
+        th, td {
+            padding: 0.75rem 0.5rem;
+            text-align: center;
+            border-bottom: 1px solid #444;
+            white-space: nowrap;
+        }
+        th {
+            font-weight: 500;
+            color: #d1d5db;
+        }
+        tr:hover {
+            background-color: #383838;
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .input-group input, .input-group select {
+            background-color: #4b5563;
+            border: 1px solid #6b7280;
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+            color: #e5e7eb;
+            font-size: 0.875rem;
+        }
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 2px #6366f1;
+        }
+        .sidebar-container {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            max-width: 600px;
+            height: 100vh;
+            background-color: #2c313c;
+            color: white;
+            z-index: 60;
+            box-shadow: -4px 0 10px rgba(0, 0, 0, 0.2);
+            transition: right 0.2s ease-in-out;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-container.active {
+            right: 0;
+        }
+        .form-container {
+            padding-top: 1.5rem;
+            padding-bottom: 2.5rem;
+            padding-left: 2.5rem;
+            padding-right: 2.5rem;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: center;
+        }
+        .open-form-btn {
+            background-color: #ff6d20;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .open-form-btn:hover {
+            background-color: #e6621f;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #2a2a2a;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        @media (max-width: 600px) {
+            .sidebar-container {
+                width: 95%;
+                right: -95%;
+                max-width: none;
+            }
+        }
+        .form-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .form-container::-webkit-scrollbar-track {
+            background: #4b5563;
+            border-radius: 10px;
+        }
+        .form-container::-webkit-scrollbar-thumb {
+            background-color: #e5e7eb;
+            border-radius: 10px;
+            border: 2px solid #4b5563;
+        }
+        .form-container::-webkit-scrollbar-thumb:hover {
+            background-color: #f5f5f5;
+        }
+        /* Ocultar la barra de desplazamiento horizontal de la tabla */
+        .table-container::-webkit-scrollbar {
+            display: none; /* Para Chrome, Safari, Opera */
+        }
+        .table-container {
+            -ms-overflow-style: none;  /* Para IE y Edge */
+            scrollbar-width: none;  /* Para Firefox */
+        }
+
+
+        .autocomplete-container {
+            position: relative;
+        }
+        #autocompletePopup {
+            position: fixed;
+            background-color: #2c313c;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            z-index: 50;
+            max-height: 400px;
+            width: 350px;
+            overflow-y: auto;
+            border: 1px solid #383838;
+            padding: 8px;
+            transition: opacity 0.2s, transform 0.2s;
+            transform-origin: top left;
+        }
+        .autocomplete-popup.hidden {
+            display: none;
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        .suggestion-item {
+            padding: 10px 12px;
+            cursor: pointer;
+            color: #d1d5db;
+            border-bottom: 1px solid #444;
+            transition: background-color 0.2s;
+        }
+        .suggestion-item:hover {
+            background-color: #3e4451;
+        }
+        .invoice-preview {
+            background-color: #2a2a2a;
+            color: #d1d5db;
+        }
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+        .invoice-table th, .invoice-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #444;
+            text-align: left;
+            font-size: 0.8rem;
+        }
+        .invoice-table th {
+            font-weight: 600;
+            color: #f5f5f5;
+        }
+        .totals-table {
+            width: 100%;
+            margin-top: 1.5rem;
+        }
+        .totals-table td {
+            padding: 0.25rem 0.5rem;
+            text-align: right;
+            font-size: 0.9rem;
+        }
+        .small-button {
+            font-size: 0.8rem;
+            padding: 0.5rem 1rem;
+            line-height: 1;
+        }
+        @media (min-width: 1024px) {
+            .body-two-panels #otSidebar {
+                right: 480px;
+            }
+            .body-two-panels #previewSidebar {
+                right: 0;
+            }
+        }
+        .ot-panel-content {
+            background-color: #2a2a2a;
+            color: #d1d5db;
+            flex-grow: 1; /* Permite que el contenedor crezca */
+            overflow-y: auto; /* Habilita el scroll vertical cuando sea necesario */
+            padding: 1rem;
+        }
+        .ot-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.5rem;
+            text-align: center;
+        }
+        .ot-grid-header {
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .ot-grid-cell {
+            background-color: #383838;
+            padding: 1.5rem 0.75rem;
+            border-radius: 8px;
+            min-height: 3.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ot-client-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        #previewSidebar.sidebar-container {
+            width: 600px;
+            max-width: 98vw;
+            right: -600px;
+            overflow-y: auto; /* Permite desplazamiento vertical cuando la lista crece */
+            overflow-x: hidden; /* Evita scroll horizontal accidental */
+        }
+        #previewSidebar.sidebar-container.active {
+            right: 0;
+        }
+        #otSidebar.sidebar-container {
+            width: 500px;
+            max-width: 95vw;
+            right: -500px;
+        }
+        .body-two-panels #otSidebar.sidebar-container.active {
+            right: 600px;
+        }
+        @media (min-width: 1024px) {
+            .body-two-panels .sidebar-container.active {
+                width: auto;
+                max-width: none;
+            }
+            .body-two-panels #otSidebar {
+                right: 480px;
+            }
+            .body-two-panels #previewSidebar {
+                right: 0;
+            }
+        }
+        #previewSidebar.sidebar-container {
+            z-index: 62;
+        }
+        #otSidebar.sidebar-container {
+            z-index: 61;
+        }
+        #otSidebar.sidebar-container,
+        #otSidebar .ot-panel-content {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 400;
+            color: #d1d5db;
+        }
+        #otSidebar .ot-panel-content h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            margin-bottom: 1.5rem;
+        }
+        .ot-grid-cell {
+            background-color: #383838;
+            padding: 2rem 0.75rem;
+            border-radius: 8px;
+            min-height: 3.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #otDescripcionInput {
+            min-height: 2.5rem;
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+            text-align: center;
+            background: transparent;
+            border: none;
+            outline: none;
+            width: 100%;
+            height: 50%; /* Ocupa la mitad inferior */
+            resize: none;
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+            border-radius: 0;
+            box-shadow: none;
+        }
+        .ot-descripcion-producto {
+            height: 50%; /* Ocupa la mitad superior */
+            height: 100%;
+            resize: none;
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+            border-radius: 0;
+            box-shadow: none;
+        }
+        @media print {
+            body, html {
+                background: #fff !important;
+                color: #222 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100%;
+                height: 100%;
+            }
+            body * {
+                visibility: hidden !important;
+            }
+            #previewSidebar,
+            #previewSidebar * {
+                visibility: visible !important;
+            }
+            #previewSidebar {
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                height: auto !important;
+                box-shadow: none !important;
+                background: #fff !important;
+                color: #222 !important;
+                z-index: 9999 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                display: block !important;
+                transform: none !important;
+            }
+            #previewSidebar .invoice-preview {
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #fff !important;
+                color: #222 !important;
+            }
+            @page {
+                size: letter portrait;
+                margin: 1cm 1.2cm 1.2cm 1.2cm;
+            }
+            .invoice-table, .totals-table {
+                width: 100% !important;
+                font-size: 12pt !important;
+                color: #222 !important;
+                background: #fff !important;
+            }
+            .invoice-table th, .invoice-table td,
+            .totals-table td {
+                color: #222 !important;
+                background: #fff !important;
+                border-color: #bbb !important;
+                padding: 8px !important;
+            }
+            .invoice-table th {
+                font-weight: bold !important;
+                font-size: 13pt !important;
+            }
+            .invoice-table td {
+                font-size: 12pt !important;
+            }
+            /* Hide the logo SVG for print to keep the layout clean */
+            #previewSidebar svg {
+                display: none !important;
+            }
+            #previewSidebar h1,
+            #previewSidebar h2,
+            #previewSidebar .font-bold {
+                color: #222 !important;
+                font-weight: bold !important;
+            }
+            #previewSidebar .action-buttons,
+            #previewSidebar button,
+            #previewSidebar .small-button,
+            #previewSidebar .print-button,
+            /* Explicitly hide action buttons by ID to avoid any residual text */
+            #otBtn, #saveQuoteBtn, #editPreviewBtn, #printBtn, #cancelPreviewBtn {
+                display: none !important;
+                visibility: hidden !important;
+                height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                line-height: 0 !important;
+                color: transparent !important;
+                background: transparent !important;
+                border: none !important;
+                overflow: hidden !important;
+            }
+            #previewSidebar .bg-gray-700,
+            #previewSidebar .bg-gray-800,
+            #previewSidebar .bg-gray-900 {
+                background: #fff !important;
+            }
+            #previewSidebar .invoice-preview {
+                margin: 0 !important;
+                padding: 0.5cm 0.5cm 0.5cm 0.5cm !important;
+            }
+            /* Notes list: underline each item and add small spacing */
+            #previewNotasList {
+                padding-left: 1.1rem !important;
+                margin: 0 0 0.25rem 0 !important;
+            }
+            #previewNotasList li {
+                text-decoration: none !important;
+                border-bottom: 1px solid #bbb !important;
+                padding-bottom: 3px !important;
+                margin-bottom: 6px !important;
+                color: #222 !important;
+            }
+
+            /* Ensure invoice table wraps and aligns nicely on paper */
+            .invoice-table th, .invoice-table td,
+            .totals-table td {
+                white-space: normal !important;
+                text-align: left !important;
+                vertical-align: top !important;
+                border-bottom: 1px solid #bbb !important;
+                color: #222 !important;
+            }
+            /* Underline table header and rows to look like a ledger/list and improve ordering */
+            .invoice-table thead {
+                display: table-header-group !important; /* repeat header on page breaks */
+            }
+            .invoice-table thead tr th {
+                border-bottom: 2px solid #000 !important;
+                padding-bottom: 10px !important;
+                text-transform: uppercase !important;
+                letter-spacing: 0.02em !important;
+            }
+            .invoice-table tbody tr {
+                page-break-inside: avoid !important;
+            }
+            .invoice-table tbody tr td {
+                border-bottom: 1px solid #bbb !important; /* solid underline for each row */
+                padding-top: 8px !important;
+                padding-bottom: 8px !important;
+            }
+
+            /* Fix column widths and alignments for a cleaner layout */
+            .invoice-table { table-layout: fixed !important; }
+            .invoice-table th:nth-child(1), .invoice-table td:nth-child(1) { width: 6% !important; text-align: center !important; }
+            .invoice-table th:nth-child(2), .invoice-table td:nth-child(2) { width: 8% !important; text-align: center !important; }
+            .invoice-table th:nth-child(3), .invoice-table td:nth-child(3) { width: 50% !important; }
+            .invoice-table th:nth-child(4), .invoice-table td:nth-child(4) { width: 12% !important; text-align: right !important; }
+            .invoice-table th:nth-child(5), .invoice-table td:nth-child(5) { width: 12% !important; text-align: right !important; }
+            .invoice-table th:nth-child(6), .invoice-table td:nth-child(6) { width: 12% !important; text-align: right !important; }
+            /* Hide the action buttons at the end (O.T., Imprimir, Cancelar) */
+            .invoice-preview .action-buttons,
+            .invoice-preview .action-buttons * {
+                display: none !important;
+                visibility: hidden !important;
+                height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                line-height: 0 !important;
+                color: transparent !important;
+                background: transparent !important;
+                border: none !important;
+                overflow: hidden !important;
+            }
+            /* Keep quantity column compact and centered */
+            .invoice-table th:nth-child(2), .invoice-table td:nth-child(2) {
+                width: 8% !important;
+                text-align: center !important;
+            }
+            /* Prices and totals right-aligned */
+            .invoice-table th:nth-child(5), .invoice-table td:nth-child(5),
+            .invoice-table th:nth-child(6), .invoice-table td:nth-child(6) {
+                text-align: right !important;
+                white-space: nowrap !important;
+            }
+            .totals-table td:first-child { text-align: left !important; }
+            .totals-table td:last-child { text-align: right !important; }
+
+            /* Make sure the preview container uses full printable width */
+            .invoice-preview, #previewSidebar {
+                box-sizing: border-box !important;
+                padding: 0.5cm !important;
+            }
+            ::-webkit-scrollbar {
+                display: none !important;
+            }
+
+            /* Print styles for OT panel */
+            body.print-ot #otSidebar,
+            body.print-ot #otSidebar * {
+                visibility: visible !important;
+            }
+            body.print-ot #otSidebar {
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                height: auto !important;
+                box-shadow: none !important;
+                background: #fff !important;
+                color: #222 !important;
+                z-index: 9999 !important;
+                margin: 0 !important;
+                padding: 20px !important;
+                overflow: visible !important;
+                display: block !important;
+                transform: none !important;
+            }
+            body.print-ot #otSidebar .bg-gray-700,
+            body.print-ot #otSidebar .bg-gray-800,
+            body.print-ot #otSidebar .bg-gray-900 {
+                background: #fff !important;
+                border: 1px solid #ccc !important;
+            }
+            body.print-ot #otSidebar .ot-panel-content {
+                color: #222 !important;
+                background: #fff !important;
+            }
+            body.print-ot #otSidebar .ot-panel-content h2 {
+                color: #222 !important;
+                font-size: 1.5rem !important;
+                margin-bottom: 20px !important;
+            }
+            body.print-ot #otSidebar .ot-grid-cell {
+                background: #fff !important;
+                border: 1px solid #bbb !important;
+                color: #222 !important;
+            }
+            body.print-ot #otSidebar #otDescripcionInput {
+                border: 1px solid #ccc !important;
+                background: #fff !important;
+                box-shadow: none !important;
+                color: #222 !important;
+            }
+            body.print-ot #otSidebar .ot-grid {
+                border: 1px solid #ccc !important;
+            }
+            body.print-ot #otSidebar .ot-grid-header {
+                background: #f5f5f5 !important;
+                border: 1px solid #ccc !important;
+                color: #222 !important;
+                font-weight: bold !important;
+            }
+            body.print-ot #otSidebar .action-buttons,
+            body.print-ot #otSidebar button {
+                display: none !important;
+            }
+        }
+        .custom-select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem; /* Espacio para la flecha */
+            /* Asegura que el padding de Tailwind no sobreescriba el padding-right */
+            padding-left: 0.75rem; 
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100">
+
+<div class="container mx-auto p-8 bg-gray-800 rounded-xl shadow-lg">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+        <h1 class="text-xl md:text-lg font-bold text-white mb-4 md:mb-0 uppercase">Cotizaciones</h1>
+        <div class="search-container flex items-center space-x-4">
+            <button id="openFormBtn" class="bg-orange-500 hover:bg-orange-600 text-white font-medium text-xs uppercase py-2.5 px-4 rounded-lg transition-colors duration-200">Cotizar</button>
+        </div>
+    </div>
+    
+    <div class="table-container">
+        <table class="w-full text-xs">
+            <thead>
+                <tr class="bg-gray-700 text-white text-center uppercase">
+                    <th class="py-3 px-4 rounded-tl-lg">NRO</th>
+                    <th class="py-3 px-4">CLIENTE</th>
+                    <th class="py-3 px-4">MATERIAL</th>
+                    <th class="py-3 px-4">P. TOTAL</th>
+                    <th class="py-3 px-4">MEDIDA</th>
+                    <th class="py-3 px-4">O.T.</th>
+                    <th class="py-3 px-4">FECHA</th>
+                    <th class="py-3 px-4">NOTA</th>
+                    <th class="py-3 px-4 rounded-tr-lg"></th>
+                </tr>
+            </thead>
+            <tbody id="salesTableBody" class="text-gray-300">
+                <tr><td colspan="9" class="text-center py-4 text-gray-400">Cargando datos...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<div class="sidebar-container" id="sidebar">
+    <div class="form-container">
+        <div class="form-section">
+            <h2 class="text-2xl font-semibold mb-6 text-white text-center">Registrar cotización</h2>
+            <form id="newSaleForm" class="flex flex-col gap-4">
+                <div class="autocomplete-container" style="position:relative;">
+                    <input type="text" id="newEmpresa" placeholder="Nombre de la empresa" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                </div>
+                <input type="text" id="newRut" placeholder="R.U.T." required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                <input type="email" id="newCorreo" placeholder="Correo electrónico" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                <div class="autocomplete-container">
+                    <input type="text" id="newContacto" placeholder="Persona de contacto" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                </div>
+                <input type="tel" id="newTelefono" placeholder="Teléfono" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-lg font-bold text-white">Producto</span>
+                    <div class="flex items-center space-x-2" id="productTabs">
+                        <button type="button" class="w-8 h-8 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center focus:outline-none border-2 border-blue-700" data-index="0">1</button>
+                        <button type="button" class="w-8 h-8 rounded-full bg-blue-500 text-white font-bold flex items-center justify-center focus:outline-none opacity-80 hover:opacity-100" id="addProductBtn">+</button>
+                    </div>
+                </div>
+                <select id="newMaterialCategory" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm custom-select"><option value="">1. Seleccione una categoría...</option></select>
+                <select id="newMaterial" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm mt-2 custom-select" style="display: none;"><option value="">2. Seleccione un producto...</option></select>
+                <input type="number" id="newAncho" placeholder="Ancho (cm)" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                <input type="number" id="newLargo" placeholder="Largo (cm)" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                <input type="number" id="newCantidad" placeholder="Cantidad" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                <div class="relative">
+                    <input type="number" id="newDescuento" placeholder="Descuento (%)" class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm pr-8">
+                    <span class="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-500">%</span>
+                </div>
+                <textarea id="newNota" placeholder="Nota" class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-xl p-3 w-full text-sm min-h-[4rem]"></textarea>
+        <div class="action-buttons mt-6">
+          <button id="previewBtn" type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200">Previsualizar</button>
+          <button type="button" id="cancelBtn" class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200">Cancelar</button>
+        </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="sidebar-container" id="previewSidebar">
+    <div class="invoice-preview p-6">
+        <div class="flex justify-between items-center mb-6">
+                <div>
+                <h1 class="text-xl font-bold text-white uppercase">COTIZACIÓN N°: <span id="previewQuoteNumber"></span></h1>
+                <p class="text-sm">SPEED SERVIC</p>
+                <p class="text-xs text-gray-400">Servicios de imprenta</p>
+                <p class="text-xs text-gray-400">Correo: <span id="previewCorreoHeader"></span></p>
+                <p class="text-xs text-gray-400">Contacto: <span id="previewContactoHeader"></span></p>
+            </div>
+            <svg width="100" height="50" viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 50 L50 0 L150 0 L200 50 L150 100 L50 100 Z" fill="#ff6d20" stroke="#ff6d20" stroke-width="2"/>
+                <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#2a2a2a" font-size="25" font-weight="bold">LOGO</text>
+            </svg>
+        </div>
+        
+        <div class="bg-gray-700 p-4 rounded-lg mb-6">
+            <p class="font-bold text-base mb-2">Datos del Cliente</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                <p><span class="font-bold">Señor(es):</span> <span id="previewEmpresa"></span></p>
+                <p><span class="font-bold">RUT:</span> <span id="previewRut"></span></p>
+                <p><span class="font-bold">Contacto:</span> <span id="previewContacto"></span></p>
+                <p><span class="font-bold">Fecha Emisión:</span> <span id="previewDate"></span></p>
+            </div>
+        </div>
+
+        <table class="invoice-table">
+            <thead>
+                <tr class="bg-gray-700 rounded-t-lg">
+                    <th class="rounded-tl-lg">N°</th>
+                    <th>CANT.</th>
+                    <th>DESCRIPCIÓN</th>
+                    <th>DESC.</th>
+                    <th>V. UNI.</th>
+                    <th class="rounded-tr-lg">TOTAL</th>
+                </tr>
+            </thead>
+            <tbody id="previewTableBody">
+            </tbody>
+        </table>
+
+        <div class="flex justify-between items-start mt-6">
+            <div class="w-1/2">
+                <p class="font-bold text-sm mb-2">NOTA:</p>
+                <div id="previewNotas" class="text-sm bg-gray-700 p-3 rounded-lg">
+                    <ol id="previewNotasList" class="list-decimal list-inside"></ol>
+                </div>
+            </div>
+            <table class="totals-table w-1/2">
+                <tbody>
+                    <tr>
+                        <td class="font-bold">SUBTOTAL($)</td>
+                        <td>$ <span id="previewSubtotal"></span></td>
+                    </tr>
+                    <tr>
+                        <td class="font-bold">DESCUENTO($)</td>
+                        <td>$ <span id="previewDescuentoTotal"></span></td>
+                    </tr>
+                    <tr>
+                        <td class="font-bold">NETO($)</td>
+                        <td>$ <span id="previewNeto"></span></td>
+                    </tr>
+                    <tr>
+                        <td class="font-bold">I.V.A.(19%)</td>
+                        <td>$ <span id="previewIVA"></span></td>
+                    </tr>
+                    <tr class="text-white text-lg font-bold">
+                        <td>TOTAL</td>
+                        <td>$ <span id="previewTotal"></span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="action-buttons mt-6">
+            <button id="otBtn" class="bg-purple-500 hover:bg-purple-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 small-button">O.T.</button>
+            <button id="saveQuoteBtn" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 small-button">Guardar Cotización</button>
+            <button id="editPreviewBtn" class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 small-button">Editar</button>
+            <button id="printBtn" type="button" class="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 print-button small-button">Imprimir</button>
+            <button id="cancelPreviewBtn" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 small-button">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<div class="sidebar-container" id="otSidebar">
+    <div class="ot-panel-content p-6">
+    <h2 class="text-2xl font-bold text-white mb-6 text-center">ORDEN DE TRABAJO N°: <span id="otNumber"></span></h2>
+        <div class="bg-gray-700 p-4 rounded-lg mb-6">
+            <p class="font-bold text-base mb-2">Datos del Cliente</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                <div>
+                    <p><span class="font-bold">Cliente:</span> <span id="otEmpresa"></span></p>
+                    <p><span class="font-bold">Contacto:</span> <span id="otContacto"></span></p>
+                    <p><span class="font-bold">Recepción:</span> <span id="otReceivedDate"></span></p>
+                    <p><span class="font-bold">Entrega:</span>
+                        <input id="otDeliveryDate" type="text" placeholder="dd-mm-aaaa" class="bg-transparent text-gray-100 border border-gray-600 rounded px-2 py-1 text-sm w-full md:w-auto" />
+                    </p>
+                    <p><span class="font-bold">Recepcionista:</span>
+                        <input id="otReceptionist" type="text" placeholder="Nombre del recepcionista" class="bg-transparent text-gray-100 border border-gray-600 rounded px-2 py-1 text-sm w-full md:w-auto" />
+                    </p>
+                </div>
+                <div>
+                    <p><span class="font-bold">RUT:</span> <span id="otRut"></span></p>
+                    <p><span class="font-bold">Hora:</span> <span id="otReceivedTime" class="text-sm text-gray-300 ml-2"></span></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="otGridContainer" class="ot-grid">
+            <div class="ot-grid-header">CANT.</div>
+            <div class="ot-grid-header">GRÁFICA</div>
+            <div class="ot-grid-header">DESCRIPCIÓN</div>
+            <!-- Las filas de productos se insertarán aquí dinámicamente -->
+        </div>
+        
+        <div class="action-buttons mt-6">
+    <button id="printOtBtn" type="button" class="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 small-button">Imprimir O.T.</button>
+            <button id="closeOtBtn" class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 small-button">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<div class="sidebar-container" id="editSidebar">
+    <div class="form-container">
+        <div class="form-section">
+            <h2 class="text-2xl font-semibold mb-6 text-white text-center">Editar producto</h2>
+            <form id="editSaleForm" class="flex flex-col gap-4">
+                <input type="hidden" id="editSaleId">
+                <input type="text" id="editEmpresa" placeholder="Nombre de la empresa" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                <input type="text" id="editRut" placeholder="R.U.T." required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                <input type="text" id="editGiro" placeholder="Giro" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                <input type="tel" id="editTelefono" placeholder="Teléfono" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                <input type="email" id="editCorreo" placeholder="Correo electrónico" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                <input type="text" id="editContacto" placeholder="Persona de contacto" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-lg font-bold text-white">Producto</span>
+                    <div class="flex items-center space-x-2" id="editProductTabs">
+                        <button type="button" class="w-8 h-8 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center focus:outline-none border-2 border-blue-700" data-index="0">1</button>
+                        <button type="button" class="w-8 h-8 rounded-full bg-blue-500 text-white font-bold flex items-center justify-center focus:outline-none opacity-80 hover:opacity-100" id="addEditProductBtn">+</button>
+                    </div>
+                </div>
+                <select id="editMaterial" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm"><option value="">Seleccione un material...</option></select>
+                <input type="number" id="editAncho" placeholder="Ancho (cm)" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                <input type="number" id="editLargo" placeholder="Largo (cm)" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                <input type="number" id="editCantidad" placeholder="Cantidad" required class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-full p-3 w-full text-sm">
+                <textarea id="editNota" placeholder="Nota" class="bg-white text-gray-700 placeholder-gray-400 border-none rounded-xl p-3 w-full text-sm min-h-[4rem]"></textarea>
+                <div class="action-buttons mt-6">
+                    <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200">Guardar</button>
+                    <button type="button" id="cancelEditBtn" class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <h2 class="text-base font-bold mb-4">Confirmar Eliminación</h2>
+        <p class="mb-4 text-sm">¿Estás seguro de que quieres eliminar este producto?</p>
+        <div class="flex justify-end space-x-4">
+            <button id="cancelDeleteBtn" class="bg-gray-600 hover:bg-gray-700 text-white font-bold text-xs py-2 px-3 rounded-lg transition-colors duration-200">Cancelar</button>
+            <button id="confirmDeleteBtn" class="bg-red-500 hover:bg-red-600 text-white font-bold text-xs py-2 px-3 rounded-lg transition-colors duration-200">Eliminar</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    const useFirebase = typeof __firebase_config !== 'undefined';
+    const LOCAL_STORAGE_KEY = 'vinil-products';
+    
+    const tableBody = document.getElementById('salesTableBody');
+    const sidebar = document.getElementById('sidebar');
+    const editSidebar = document.getElementById('editSidebar');
+    const previewSidebar = document.getElementById('previewSidebar');
+    const otSidebar = document.getElementById('otSidebar');
+    const deleteModal = document.getElementById('deleteModal');
+    const newSaleForm = document.getElementById('newSaleForm');
+    
+    const newEmpresaInput = document.getElementById('newEmpresa');
+    const newRutInput = document.getElementById('newRut'); // Este es el input que no existe
+    const newGiroInput = document.getElementById('newGiro');
+    const newTelefonoInput = document.getElementById('newTelefono');
+    const newCorreoInput = document.getElementById('newCorreo');
+    const newContactoInput = document.getElementById('newContacto');
+    const newMaterialInput = document.getElementById('newMaterial');
+    const newMaterialCategoryInput = document.getElementById('newMaterialCategory');
+    const newAnchoInput = document.getElementById('newAncho');
+    const newLargoInput = document.getElementById('newLargo');
+    const newCantidadInput = document.getElementById('newCantidad');
+    const newDescuentoInput = document.getElementById('newDescuento');
+    const newNotaInput = document.getElementById('newNota');
+
+    const autocompletePopup = document.getElementById('autocompletePopup');
+
+    // Tabs de productos (formulario de nueva cotización)
+    const productTabs = document.getElementById('productTabs');
+
+    // Estado compartido de productos para la cotización actual
+    let productosCotizacion = [
+        {
+            category: '',
+            material: '',
+            ancho: '',
+            largo: '',
+            cantidad: '',
+            precioTotal: 0, // Se calculará automáticamente
+            descuento: '',
+            nota: ''
+        }
+    ];
+    let productoActual = 0;
+
+    function renderProductTabs() {
+        productTabs.innerHTML = '';
+        productosCotizacion.forEach((prod, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-8 h-8 rounded-full ${productoActual === idx ? 'bg-blue-600 border-2 border-blue-700' : 'bg-blue-500 opacity-80 hover:opacity-100'} text-white font-bold flex items-center justify-center focus:outline-none mx-0.5`;
+            btn.textContent = idx + 1;
+            btn.dataset.index = idx;
+            btn.onclick = () => {
+                guardarProductoActual();
+                productoActual = parseInt(idx);
+                cargarProductoActual();
+                renderProductTabs();
+            };
+            productTabs.appendChild(btn);
+        });
+        const plusBtn = document.createElement('button');
+        plusBtn.type = 'button';
+        plusBtn.className = 'w-8 h-8 rounded-full bg-blue-500 text-white font-bold flex items-center justify-center focus:outline-none opacity-80 hover:opacity-100 mx-0.5';
+        plusBtn.id = 'addProductBtn';
+        plusBtn.textContent = '+';
+        plusBtn.onclick = () => {
+            guardarProductoActual();
+            productosCotizacion.push({
+                material: '',
+                ancho: '',
+                largo: '',
+                cantidad: '',
+                precioTotal: '',
+                descuento: '',
+                nota: ''
+            });
+            productoActual = parseInt(productosCotizacion.length - 1);
+            cargarProductoActual();
+            renderProductTabs();
+        };
+        productTabs.appendChild(plusBtn);
+
+        // Delete button for product tabs (only visible for products 2,3,... when more than one exists)
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.id = 'deleteProductBtn';
+        deleteBtn.className = 'w-8 h-8 rounded-full bg-red-500 text-white font-bold flex items-center justify-center focus:outline-none opacity-90 hover:opacity-100 mx-0.5';
+        deleteBtn.textContent = '🗑';
+        deleteBtn.onclick = () => {
+            if (productosCotizacion.length > 1) {
+                productosCotizacion.splice(productoActual, 1);
+                productoActual = Math.max(0, parseInt(productoActual) - 1);
+                cargarProductoActual();
+                renderProductTabs();
+            } else {
+                // alert('No se puede eliminar el único producto.');
+            }
+        };
+        // Visibility: show only when more than 1 product and selected index > 0
+        deleteBtn.style.display = productosCotizacion.length > 1 ? 'inline-flex' : 'none';
+        productTabs.appendChild(deleteBtn);
+    }
+
+    function guardarProductoActual() {
+        productosCotizacion[productoActual] = {
+            category: document.getElementById('newMaterialCategory').value, // Guardar el ID de la categoría
+            material: (() => {
+                const categorySelect = document.getElementById('newMaterialCategory');
+                const selectedOption = categorySelect.options[categorySelect.selectedIndex];
+                // Usar el texto visible de la opción seleccionada, que es el nombre del material.
+                return selectedOption ? selectedOption.text : '';
+            })(),
+            ancho: document.getElementById('newAncho').value,
+            largo: document.getElementById('newLargo').value,
+            cantidad: document.getElementById('newCantidad').value,
+            // calcular precio: pass product id if user explicitly chose a product, otherwise pass section id
+            precioTotal: (function(){
+                const productSelectVal = document.getElementById('newMaterial').value;
+                const sectionVal = document.getElementById('newMaterialCategory').value;
+                const idToUse = productSelectVal || sectionVal;
+                return calcularPrecioProducto(idToUse, document.getElementById('newAncho').value, document.getElementById('newLargo').value, document.getElementById('newCantidad').value);
+            })(),
+            descuento: document.getElementById('newDescuento').value,
+            nota: document.getElementById('newNota').value
+        };
+    }
+
+    function cargarProductoActual() {
+        const prod = productosCotizacion[productoActual];
+        const categorySelect = document.getElementById('newMaterialCategory');
+        const productSelect = document.getElementById('newMaterial');
+
+        categorySelect.value = prod.category || '';
+        // Disparar el cambio para poblar el selector de productos
+        categorySelect.dispatchEvent(new Event('change'));
+
+        // Esperar un momento para que el DOM se actualice y luego seleccionar el producto
+        setTimeout(() => {
+            productSelect.value = prod.material || '';
+        }, 50); // Un pequeño retardo es suficiente
+
+        document.getElementById('newAncho').value = prod.ancho || '';
+        document.getElementById('newLargo').value = prod.largo || '';
+        document.getElementById('newCantidad').value = prod.cantidad || '';
+        document.getElementById('newDescuento').value = prod.descuento || '';
+        document.getElementById('newNota').value = prod.nota || '';
+    }
+
+    // Inicializar pestañas al cargar el script
+    renderProductTabs();
+    cargarProductoActual();
+
+    let saleToDeleteId = null;
+    let allClientsData = [];
+    // Inicializar la lista vacía, sin registros por defecto
+    let productsList = [];
+    let currentEditingId = null; // Variable para saber si estamos editando
+    let allCatalogSections = []; // Almacenará las secciones del catálogo
+    let allCatalogProducts = []; // Almacenará todos los productos de los catálogos
+
+    let addProduct, getProducts, updateProduct, deleteProduct;
+    let productsCollectionRef;
+
+    // Utilidades para resumen de materiales y medidas
+    function abbreviateMaterial(material) {
+        if (!material) return '';
+        const n = material.toString().trim().toLowerCase();
+        // Mapeos específicos
+        if (n.includes('transparente')) return 'V.T.'; // Vinil Transparente
+        if (n.includes('corte')) return 'V.C.';        // Vinil de Corte
+        if (n.includes('galva') || n.includes('galvan')) return 'G'; // Galvanizado
+        // Fallback: iniciales de las primeras 2-3 palabras
+        const parts = material.toString().trim().split(/\s+/).slice(0, 3);
+        return parts.map(p => p[0]?.toUpperCase()).filter(Boolean).join('.') + (parts.length ? '.' : '');
+    }
+
+    function summarizeMaterials(productos) {
+        const set = new Set();
+        productos.forEach(p => {
+            const abbr = abbreviateMaterial(p.material);
+            if (abbr) set.add(abbr);
+        });
+        return Array.from(set).join('-') || 'N/A';
+    }
+
+    function summarizeMedidas(productos) {
+        if (!Array.isArray(productos) || productos.length === 0) return 'N/A';
+        if (productos.length === 1) {
+            const aCm = Math.round(parseFloat(productos[0].ancho) || 0);
+            const lCm = Math.round(parseFloat(productos[0].largo) || 0);
+            if (!isFinite(aCm + lCm)) return 'N/A';
+            return `${aCm}cm x ${lCm}cm`;
+        }
+        // Varios productos: lista de áreas en cm² separados por '-'
+        const areas = productos.map(p => {
+            const aCm = (parseFloat(p.ancho) || 0);
+            const lCm = (parseFloat(p.largo) || 0);
+            const area = Math.round(aCm * lCm);
+            return isFinite(area) ? area : 0;
+        });
+        return `${areas.join('-')} cm2`;
+    }
+
+    function computeTotals(productos) {
+        let neto = 0;
+        productos.forEach(p => {
+            const precio = parseFloat(p.precioTotal) || 0;
+            const desc = parseFloat(p.descuento) || 0;
+            neto += (precio - desc);
+        });
+        const iva = neto * 0.19;
+        const total = neto + iva;
+        return { neto, iva, total };
+    }
+
+    // Propagate a saved quote into the two history pages so they show the new record immediately.
+    // This writes simple, mapped entries into the localStorage keys used by those pages.
+    function propagateToOtherPages(quote) {
+        try {
+            const otKey = 'detalles-ot-products';
+            const ventaKey = 'detalles-venta-products';
+
+            const id = quote.quoteNumber.toString(); // Usar el número de cotización como ID consistente
+            const totalQty = Array.isArray(quote.productos) ? quote.productos.reduce((s, p) => s + (parseInt(p.cantidad) || 0), 0) : (parseInt(quote.cantidad) || 0);
+            const material = quote.materialResumen || (Array.isArray(quote.productos) && quote.productos[0]?.material) || '';
+            const medida = quote.medidaResumen || '';
+            const grafica = (quote.otData && quote.otData.imageUrl)
+                ? quote.otData.imageUrl
+                : ((Array.isArray(quote.productos) && quote.productos[0] && quote.productos[0].otData && quote.productos[0].otData.imageUrl)
+                    ? quote.productos[0].otData.imageUrl
+                    : '');
+
+            // OT entry (match shape expected by detalles de OT.html)
+            let otArray = JSON.parse(localStorage.getItem(otKey) || '[]');
+            // Buscar si ya existe la OT para este id
+            const existing = otArray.find(ot => String(ot.id) === String(id)) || null;
+
+            // Determinar estado base y responsables existentes
+            let estado = existing && existing.estado ? existing.estado : 'pendiente';
+            const responsables = existing && existing.responsables ? { ...existing.responsables } : {};
+
+            // Recepcionista proveniente de la cotización u OT data
+            const receptionistVal = (quote && (quote.receptionist || (quote.otData && quote.otData.receptionist))) ? (quote.receptionist || quote.otData.receptionist) : '';
+
+            // Si hay recepcionista y el estado actual es 'pendiente', pasar a 'recepcion' y registrar responsable
+            if (receptionistVal && (estado === 'pendiente' || !responsables.recepcion)) {
+                estado = 'recepcion';
+                responsables.recepcion = {
+                    nombre: receptionistVal,
+                    timestamp: new Date().toISOString()
+                };
+            }
+
+            // Construir la nueva entrada, preservando datos existentes cuando corresponda
+            const otEntry = {
+                ...(existing || {}),
+                id,
+                nro_cotz: quote.quoteNumber || (quote.fecha ? quote.fecha : new Date().toLocaleDateString('es-CL')) + '-' + id.slice(-4),
+                nombre: quote.empresa || (existing ? existing.nombre : ''),
+                material: material,
+                unidad: String(totalQty),
+                grafica: grafica || (existing ? existing.grafica : ''),
+                descripcion: (quote.otData && quote.otData.descripcion) ? quote.otData.descripcion : (quote.nota || (existing ? existing.descripcion : '')),
+                estado,
+                responsables,
+                horaRecepcion: existing && existing.horaRecepcion ? existing.horaRecepcion : new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }),
+                fechaRecepcion: existing && existing.fechaRecepcion ? existing.fechaRecepcion : new Date().toLocaleDateString('es-CL'),
+                deliveryDate: quote.deliveryDate || (existing ? existing.deliveryDate : '')
+            };
+            // Mantener un campo plano receptionist para compatibilidad si se desea
+            if (receptionistVal) {
+                otEntry.receptionist = receptionistVal;
+            }
+
+            // Upsert en el arreglo
+            if (existing) {
+                otArray = otArray.map(ot => String(ot.id) === String(id) ? otEntry : ot);
+            } else {
+                otArray.push(otEntry);
+            }
+            localStorage.setItem(otKey, JSON.stringify(otArray));
+
+            // Venta entry (match shape expected by detalles de venta.html)
+            let ventaArray = JSON.parse(localStorage.getItem(ventaKey) || '[]');
+            const ventaEntry = {
+                id,
+                cliente: quote.empresa || '',
+                material: material,
+                medida: medida,
+                p_total: (quote.totalConIVA != null ? quote.totalConIVA : (quote.total || quote.totalNeto)) || 0,
+                unidad: String(totalQty),
+                fecha: quote.fecha || new Date().toLocaleDateString('es-CL'),
+                grafica: grafica || '',
+                descripcion: quote.nota || ''
+            };
+            ventaArray = ventaArray.filter(v => v.id !== id);
+            ventaArray.push(ventaEntry);
+            localStorage.setItem(ventaKey, JSON.stringify(ventaArray));
+        } catch (e) {
+            console.error('Error propagating quote to other pages:', e);
+        }
+    }
+
+    function renderTable(data) {
+        productsList = data;
+        tableBody.innerHTML = '';
+        if (data.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-gray-400">No se encontraron productos.</td></tr>`;
+            return;
+        }
+        // Obtener el rol del usuario para ocultar botones
+        const userRole = sessionStorage.getItem('userRole');
+
+        data.forEach((item, index) => {
+            const descendingIndex = data.length - index;
+            const row = document.createElement('tr');
+            row.className = 'border-b border-gray-700 hover:bg-gray-700 transition duration-200';
+
+            // Material: si hay varios productos -> siglas; si hay uno -> nombre completo; si es antiguo -> material/materialResumen
+            const displayMaterial = Array.isArray(item.productos)
+                ? (item.productos.length > 1 ? summarizeMaterials(item.productos) : (item.productos[0]?.material || 'N/A'))
+                : (item.materialResumen || item.material || 'N/A');
+
+            // Medida: usar medidaResumen si existe; si hay productos -> resumir; si es antiguo -> convertir m a cm
+            let displayMedida = 'N/A';
+            if (item.medidaResumen) {
+                displayMedida = item.medidaResumen;
+            } else if (Array.isArray(item.productos)) {
+                displayMedida = summarizeMedidas(item.productos);
+            } else if (typeof item.ancho !== 'undefined' && typeof item.largo !== 'undefined') {
+                displayMedida = `${Math.round(((parseFloat(item.ancho) || 0) * 100))}cm x ${Math.round(((parseFloat(item.largo) || 0) * 100))}cm`;
+            }
+
+            row.innerHTML = `
+                <td class="py-3 px-4 text-center">${descendingIndex}</td>
+                <td class="py-3 px-4 text-center">${item.empresa || 'N/A'}</td>
+                <td class="py-3 px-4 text-center">${displayMaterial}</td>
+                <td class="py-3 px-4 text-center">${(((item.totalConIVA != null ? item.totalConIVA : item.precioTotal) || 0)).toLocaleString('es-CL', { style: 'currency', currency: 'CLP' })}</td>
+                <td class="py-3 px-4 text-center">${displayMedida}</td>
+                <td class="py-3 px-4 text-center">
+                    <div class="w-4 h-4 rounded-full mx-auto ${item.otData ? 'bg-red-500' : 'bg-black'} cursor-pointer ot-row-btn" data-id="${item.id}"></div>
+                </td> 
+                <td class="py-3 px-4 text-center">${item.fecha || 'N/A'}</td>
+                <td class="py-3 px-4 text-center">${item.nota || 'N/A'}</td>
+                <td class="py-3 px-4 text-center flex items-center space-x-2 justify-center">
+                    <button class="ot-row-btn text-purple-400 hover:text-purple-300" data-id="${item.id}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" /><path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd" /></svg>
+                    </button>
+                    ${userRole === 'gerente' ? `
+                    <button class="delete-btn text-red-500" data-id="${item.id}">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.334.334.11.83.11 1.344v14.076a2.25 2.25 0 01-2.25 2.25H6.75a2.25 2.25 0 01-2.25-2.25V6.75c0-.514-.22-1.01-.555-1.345l-.49-1.347A2.25 2.25 0 015.625 2.25h12.75c1.24 0 2.25 1.01 2.25 2.25v2.25zM4.5 9h15" />
+                        </svg>
+                    </button>
+                    ` : ''}
+                </td>
+            `;
+            tableBody.appendChild(row);
+        });
+    }
+
+    function showPreview() {
+        // Guardar el producto actual antes de mostrar la previsualización
+        guardarProductoActual();
+        
+        sidebar.classList.remove('active');
+        editSidebar.classList.remove('active');
+        otSidebar.classList.remove('active');
+        previewSidebar.classList.add('active');
+        document.body.classList.remove('body-two-panels');
+
+        const quoteNumber = productsList.length + 1;
+        const isEditing = !!currentEditingId;
+
+        const data = {
+            id: isEditing ? currentEditingId : null,
+            empresa: newEmpresaInput ? newEmpresaInput.value : '',
+            rut: newRutInput ? newRutInput.value : '',
+            giro: '', // El campo fue eliminado, se asigna un valor vacío.
+            telefono: (newTelefonoInput ? newTelefonoInput.value : ''),
+            correo: newCorreoInput.value,
+            contacto: newContactoInput.value,
+            productos: productosCotizacion.filter(prod => prod.material && prod.cantidad), // Precio se calcula, no se valida aquí
+            nota: newNotaInput.value,
+            fecha: new Date().toLocaleDateString('es-CL'),
+            receivedTime: (new Date()).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+            quoteNumber: isEditing ? (productsList.find(p => p.id === currentEditingId)?.quoteNumber || quoteNumber) : quoteNumber
+        };
+        
+        // Calcular totales de todos los productos
+        let subtotalBruto = 0;
+        let descuentoTotal = 0;
+        data.productos.forEach(prod => {
+            const precioProducto = parseFloat(prod.precioTotal) || 0;
+            subtotalBruto += precioProducto;
+            descuentoTotal += precioProducto * (parseFloat(prod.descuento) || 0) / 100;
+        });
+        
+        const neto = subtotalBruto - descuentoTotal;
+        const iva = neto * 0.19;
+        const totalConIVA = neto + iva;
+
+    document.getElementById('previewQuoteNumber').textContent = data.quoteNumber;
+    document.getElementById('previewEmpresa').textContent = data.empresa;
+    document.getElementById('previewRut').textContent = data.rut;
+    // Cabecera fija y datos de contacto
+    const correoHeaderEl = document.getElementById('previewCorreoHeader');
+    const contactoHeaderEl = document.getElementById('previewContactoHeader');
+    if (correoHeaderEl) correoHeaderEl.textContent = data.correo || '';
+    if (contactoHeaderEl) contactoHeaderEl.textContent = data.contacto || '';
+    document.getElementById('previewContacto').textContent = data.contacto;
+    document.getElementById('previewDate').textContent = data.fecha;
+
+        const previewTableBody = document.getElementById('previewTableBody');
+        previewTableBody.innerHTML = '';
+        
+        // Mostrar todos los productos en la tabla (lista numerada)
+        data.productos.forEach((prod, idx) => {
+            const totalProducto = parseFloat(prod.precioTotal) || 0;
+            const descuentoMonto = totalProducto * (parseFloat(prod.descuento) || 0) / 100;
+            const valorUnitario = parseFloat(prod.cantidad) > 0 ? ((totalProducto - descuentoMonto) / parseFloat(prod.cantidad)) : 0;
+            
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${idx + 1}</td>
+                <td>${prod.cantidad}</td>
+                <td>${prod.material} de ${prod.ancho}cm x ${prod.largo}cm</td>
+                <td>${descuentoMonto.toLocaleString('es-CL', { maximumFractionDigits: 0 })}</td>
+                <td>${valorUnitario.toLocaleString('es-CL', { maximumFractionDigits: 0 })}</td>
+                <td>${totalProducto.toLocaleString('es-CL', { maximumFractionDigits: 0 })}</td>
+            `;
+            previewTableBody.appendChild(row);
+        });
+
+        // Populate per-product notes as a numbered list
+        const notasListEl = document.getElementById('previewNotasList');
+        if (notasListEl) {
+            notasListEl.innerHTML = '';
+            if (Array.isArray(data.productos) && data.productos.length > 0) {
+                data.productos.forEach((p, i) => {
+                    const notaText = p.nota ? p.nota.toString() : '(sin nota)';
+                    const item = document.createElement('li');
+                    item.textContent = notaText;
+                    notasListEl.appendChild(item);
+                });
+            } else {
+                // Fallback: if there is a general nota string in data.nota, show it as single item
+                if (data.nota) {
+                    const item = document.createElement('li');
+                    item.textContent = data.nota;
+                    notasListEl.appendChild(item);
+                }
+            }
+        }
+        document.getElementById('previewSubtotal').textContent = subtotalBruto.toLocaleString('es-CL', { maximumFractionDigits: 0 });
+        document.getElementById('previewDescuentoTotal').textContent = descuentoTotal.toLocaleString('es-CL', { maximumFractionDigits: 0 });
+        document.getElementById('previewNeto').textContent = neto.toLocaleString('es-CL', { maximumFractionDigits: 0 });
+        document.getElementById('previewIVA').textContent = iva.toLocaleString('es-CL', { maximumFractionDigits: 0 });
+        document.getElementById('previewTotal').textContent = totalConIVA.toLocaleString('es-CL', { maximumFractionDigits: 0 });
+
+        // Mostrar botones de editar y guardar para una nueva previsualización
+        document.getElementById('editPreviewBtn').style.display = 'inline-block';
+        document.getElementById('saveQuoteBtn').style.display = 'inline-block';
+
+        previewSidebar.dataset.quoteData = JSON.stringify(data);
+        // El listener del botón 'saveQuoteBtn' se define una sola vez en init()
+        // y se encarga de leer los datos del previewSidebar.
+    }
+
+    function openOtForRecord(record, id) {
+        // Cierra otros paneles y prepara la previsualización desde un registro existente
+        sidebar.classList.remove('active');
+        editSidebar.classList.remove('active');
+        otSidebar.classList.remove('active');
+
+        // Normalizar productos
+        const productos = (Array.isArray(record.productos) && record.productos.length > 0)
+            ? record.productos.map(p => ({
+                material: p.material || '',
+                ancho: p.ancho || '',
+                largo: p.largo || '',
+                cantidad: p.cantidad || '',
+                precioTotal: p.precioTotal || '',
+                descuento: p.descuento || 0,
+                nota: p.nota || ''
+            }))
+            : [{
+                material: record.material || '',
+                ancho: record.ancho || '',
+                largo: record.largo || '',
+                cantidad: record.cantidad || '',
+                precioTotal: record.precioTotal || '',
+                descuento: record.descuento || 0,
+                nota: record.nota || ''
+            }];
+
+        const idx = productsList.findIndex(p => p.id === id);
+        const quoteNumber = idx >= 0 ? (productsList.length - idx) : (record.quoteNumber || '');
+
+        const data = {
+            empresa: record.empresa || '',
+            rut: record.rut || '',
+            giro: record.giro || '',
+            telefono: record.telefono || '',
+            correo: record.correo || '',
+            id: id, // Pasar el ID del registro
+            contacto: record.contacto || '',
+            productos,
+            nota: record.nota || '',
+            fecha: record.fecha || new Date().toLocaleDateString('es-CL'),
+            quoteNumber
+        };
+
+        // Totales
+        let subtotalBruto = 0;
+        let descuentoTotal = 0;
+        data.productos.forEach(prod => {
+            const precioProducto = parseFloat(prod.precioTotal) || 0;
+            subtotalBruto += precioProducto;
+            descuentoTotal += precioProducto * (parseFloat(prod.descuento) || 0) / 100;
+        });
+        const neto = subtotalBruto - descuentoTotal;
+        const iva = neto * 0.19;
+        const totalConIVA = neto + iva;
+
+        // Poblar vista de cotización
+        previewSidebar.classList.add('active');
+    document.getElementById('previewQuoteNumber').textContent = data.quoteNumber;
+    document.getElementById('previewEmpresa').textContent = data.empresa;
+    document.getElementById('previewRut').textContent = data.rut;
+    // Cabecera fija y datos de contacto al abrir registro existente
+    const correoHeaderEl2 = document.getElementById('previewCorreoHeader');
+    const contactoHeaderEl2 = document.getElementById('previewContactoHeader');
+    if (correoHeaderEl2) correoHeaderEl2.textContent = data.correo || '';
+    if (contactoHeaderEl2) contactoHeaderEl2.textContent = data.contacto || '';
+    document.getElementById('previewContacto').textContent = data.contacto;
+    document.getElementById('previewDate').textContent = data.fecha;
+
+        const previewTableBody = document.getElementById('previewTableBody');
+        previewTableBody.innerHTML = '';
+        data.productos.forEach((prod, i) => {
+            const totalProducto = parseFloat(prod.precioTotal) || 0;
+            const descuentoMonto = totalProducto * (parseFloat(prod.descuento) || 0) / 100;
+            const valorUnitario = parseFloat(prod.cantidad) > 0 ? ((totalProducto - descuentoMonto) / parseFloat(prod.cantidad)) : 0;
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${i + 1}</td>
+                <td>${prod.cantidad}</td>
+                <td>${prod.material} de ${prod.ancho}cm x ${prod.largo}cm</td>
+                <td>${descuentoMonto.toLocaleString('es-CL', { maximumFractionDigits: 0 })}</td>
+                <td>${valorUnitario.toLocaleString('es-CL', { maximumFractionDigits: 0 })}</td>
+                <td>${totalProducto.toLocaleString('es-CL', { maximumFractionDigits: 0 })}</td>
+            `;
+            previewTableBody.appendChild(row);
+        });
+        // Update per-product notes list (same logic as above)
+        const notasListEl2 = document.getElementById('previewNotasList');
+        if (notasListEl2) {
+            notasListEl2.innerHTML = '';
+            if (Array.isArray(data.productos) && data.productos.length > 0) {
+                data.productos.forEach((p, i) => {
+                    const notaText = p.nota ? p.nota.toString() : '(sin nota)';
+                    const item = document.createElement('li');
+                    item.textContent = notaText;
+                    notasListEl2.appendChild(item);
+                });
+            } else {
+                if (data.nota) {
+                    const item = document.createElement('li');
+                    item.textContent = data.nota;
+                    notasListEl2.appendChild(item);
+                }
+            }
+        }
+        document.getElementById('previewSubtotal').textContent = subtotalBruto.toLocaleString('es-CL', { maximumFractionDigits: 0 });
+        document.getElementById('previewDescuentoTotal').textContent = descuentoTotal.toLocaleString('es-CL', { maximumFractionDigits: 0 });
+        document.getElementById('previewNeto').textContent = neto.toLocaleString('es-CL', { maximumFractionDigits: 0 });
+        document.getElementById('previewIVA').textContent = iva.toLocaleString('es-CL', { maximumFractionDigits: 0 });
+        document.getElementById('previewTotal').textContent = totalConIVA.toLocaleString('es-CL', { maximumFractionDigits: 0 });
+
+        previewSidebar.dataset.quoteData = JSON.stringify(data);
+
+        // Ocultar el botón de editar al abrir desde un registro existente
+        document.getElementById('editPreviewBtn').style.display = 'none';
+        document.getElementById('saveQuoteBtn').style.display = 'none'; // También ocultar guardar
+
+        // Pasar el registro completo a la función showOtPanel
+
+        // Ocultar botones "O.T." y "Cerrar" al editar desde la lista
+        const otBtn = document.getElementById('otBtn');
+        const closeOtBtn = document.getElementById('closeOtBtn');
+        if (otBtn) otBtn.style.display = 'none';
+        if (closeOtBtn) closeOtBtn.style.display = 'none';
+        // para que pueda acceder a record.otData
+        showOtPanel(record);
+    }
+
+    function showOtPanel(record = null) {
+        if (!previewSidebar.classList.contains('active')) {
+            showPreview();
+        }
+
+        const data = JSON.parse(previewSidebar.dataset.quoteData);
+
+        document.getElementById('otEmpresa').textContent = data.empresa;
+        document.getElementById('otRut').textContent = data.rut;
+        document.getElementById('otContacto').textContent = data.contacto;
+        // Fecha de recepción usa la fecha actual/quote date por defecto
+        const receivedEl = document.getElementById('otReceivedDate');
+        const deliveryEl = document.getElementById('otDeliveryDate');
+  const receptionistEl = document.getElementById('otReceptionist');
+        if (receivedEl) receivedEl.textContent = data.fecha || new Date().toLocaleDateString('es-CL');
+        // Mostrar la hora de recepción al lado del RUT
+    const receivedTimeEl = document.getElementById('otReceivedTime');
+        if (receivedTimeEl) {
+            if (record && record.timestamp) {
+                // Si el registro tiene timestamp guardado, usar esa hora
+                const t = new Date(record.timestamp);
+                receivedTimeEl.textContent = t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            } else if (data.receivedTime) {
+                receivedTimeEl.textContent = data.receivedTime;
+            } else {
+                receivedTimeEl.textContent = (new Date()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+        }
+        if (deliveryEl) {
+            // Si el registro existente tiene deliveryDate, mostrarlo; si no, dejar vacío y permitir edición
+            if (record && record.deliveryDate) {
+                deliveryEl.value = record.deliveryDate;
+                deliveryEl.readOnly = true; // Hacer el campo no editable
+                deliveryEl.classList.add('bg-gray-600', 'cursor-not-allowed'); // Estilo para indicar que no es editable
+            } else if (data.deliveryDate) {
+                deliveryEl.value = data.deliveryDate;
+                deliveryEl.readOnly = false;
+                deliveryEl.classList.remove('bg-gray-600', 'cursor-not-allowed');
+            } else {
+                deliveryEl.value = '';
+                deliveryEl.readOnly = false;
+                deliveryEl.classList.remove('bg-gray-600', 'cursor-not-allowed');
+            }
+        }
+
+    // Rellenar y bloquear el campo Recepcionista si el registro existente lo tiene
+    if (receptionistEl) {
+      if (record && (record.receptionist || (record.otData && record.otData.receptionist))) {
+        receptionistEl.value = record.receptionist || (record.otData && record.otData.receptionist) || '';
+        receptionistEl.readOnly = true;
+        receptionistEl.classList.add('bg-gray-600', 'cursor-not-allowed');
+      } else if (data.receptionist || (data.otData && data.otData.receptionist)) {
+        // If preview had receptionist info, show it but allow editing (still considered as new until saved)
+        receptionistEl.value = data.receptionist || (data.otData && data.otData.receptionist) || '';
+        receptionistEl.readOnly = false;
+        receptionistEl.classList.remove('bg-gray-600', 'cursor-not-allowed');
+      } else {
+        receptionistEl.value = '';
+        receptionistEl.readOnly = false;
+        receptionistEl.classList.remove('bg-gray-600', 'cursor-not-allowed');
+      }
+    }
+
+        // Rellenar número de OT: preferir quoteNumber si está, sino usar longitud de detalles-ot-products + 1
+        let otNum = data.quoteNumber || '';
+        try {
+            if (!otNum) {
+                const stored = JSON.parse(localStorage.getItem('detalles-ot-products') || '[]');
+                if (Array.isArray(stored)) otNum = stored.length + 1;
+            }
+        } catch (err) {
+            // fallback: usar productsList
+            otNum = (typeof productsList !== 'undefined' && Array.isArray(productsList)) ? productsList.length + 1 : otNum || '';
+        }
+        const otNumberEl = document.getElementById('otNumber');
+        if (otNumberEl) otNumberEl.textContent = otNum;
+
+        const otGridContainer = document.getElementById('otGridContainer');
+        otGridContainer.innerHTML = `
+            <div class="ot-grid-header">CANT.</div>
+            <div class="ot-grid-header">GRÁFICA</div>
+            <div class="ot-grid-header">DESCRIPCIÓN</div>
+        `;
+
+        const isViewingExisting = !!(record && (
+    (record.otData && (record.otData.descripcion || record.otData.imageUrl || record.otData.deliveryDate || record.otData.receptionist)) ||
+    (Array.isArray(record.productos) && record.productos.some(p => p.otData && (p.otData.descripcion || p.otData.imageUrl)))
+));
+
+        data.productos.forEach((producto, index) => {
+            const otDataForProduct = (record && record.productos && record.productos[index] && record.productos[index].otData) ? record.productos[index].otData : {};
+
+            const cantidadCell = document.createElement('div');
+            cantidadCell.className = 'ot-grid-cell';
+            cantidadCell.textContent = producto.cantidad || '0';
+
+            const graficaCell = document.createElement('div');
+            graficaCell.className = 'ot-grid-cell';
+            graficaCell.innerHTML = `
+                <label for="otGraficaInput-${index}" style="width:100%;cursor:${isViewingExisting ? 'default' : 'pointer'};">
+                    <input type="file" id="otGraficaInput-${index}" accept="image/*" style="display:none;" data-product-index="${index}" ${isViewingExisting ? 'disabled' : ''}>
+                    <div id="otGraficaPreview-${index}" style="width:100%;min-height:3.5rem;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0.5rem;">
+                        ${otDataForProduct.imageUrl ? `<img src="${otDataForProduct.imageUrl}" style="max-width:100%;max-height:120px;border-radius:8px;">` : '<span class="text-xs text-gray-400">Haz clic para subir imagen</span>'}
+                    </div>
+                </label>
+            `;
+
+            const descripcionCell = document.createElement('div');
+            // Se elimina el padding vertical de la celda principal para que el contenido interno ocupe todo el espacio.
+            descripcionCell.className = 'ot-grid-cell !p-0'; 
+            const productNote = (producto.nota && producto.nota.toString().trim()) ? producto.nota : (data.nota || '');
+            descripcionCell.innerHTML = `
+                <div class="w-full h-full" style="display: grid; grid-template-rows: 1fr 1fr 1fr;">
+                    <!-- Parte 1: datos del material (arriba) -->
+                    <div class="ot-descripcion-producto text-left p-2 border-b border-gray-600 flex items-center" style="font-size:0.85rem; line-height:1.1;">
+                        ${producto.material} de ${producto.ancho}cm x ${producto.largo}cm
+                    </div>
+                    <!-- Parte 2: nota proveniente de la cotización -->
+                    <div class="ot-product-note text-left text-sm p-2 text-gray-300 border-b border-gray-700" style="overflow:auto;">
+                        ${productNote ? productNote : '<span class="text-gray-500">(sin nota)</span>'}
+                    </div>
+                    <!-- Parte 3: textarea para descripción editable de la O.T. -->
+                    <div class="p-1 h-full">
+                        <textarea id="otDescripcionInput-${index}" class="text-gray-100 w-full h-full bg-transparent outline-none focus:outline-none resize-none p-1" placeholder="Añadir descripción para la O.T..." style="box-sizing:border-box; font-size:0.8rem;" ${isViewingExisting ? 'readonly' : ''}>${otDataForProduct.descripcion || ''}</textarea>
+                    </div>
+                </div>
+            `;
+
+            otGridContainer.appendChild(cantidadCell);
+            otGridContainer.appendChild(graficaCell);
+            otGridContainer.appendChild(descripcionCell);
+
+            // Event listener for image preview
+                const graficaInput = graficaCell.querySelector(`#otGraficaInput-${index}`);
+                if (graficaInput) {
+                    graficaInput.addEventListener('change', function() {
+                        const preview = document.getElementById(`otGraficaPreview-${index}`);
+                        if (!preview) return;
+                        preview.innerHTML = '';
+                        const file = this.files[0];
+                        if (file) {
+                            const reader = new FileReader();
+                            reader.onload = (e) => {
+                                const img = document.createElement('img');
+                                img.src = e.target.result;
+                                img.style.maxWidth = '100%';
+                                img.style.maxHeight = '120px';
+                                img.style.borderRadius = '8px';
+                                preview.appendChild(img);
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    });
+                }
+        });
+        
+        // Mostrar u ocultar botón "Guardar O.T." y bloquear campos según estado de OT
+        (function(){
+            try {
+                const saveContainer = otSidebar.querySelector('.action-buttons');
+                let saveBtn = document.getElementById('saveOtBtn');
+                if (!saveBtn && saveContainer) {
+                    saveBtn = document.createElement('button');
+                    saveBtn.id = 'saveOtBtn';
+                    saveBtn.textContent = 'Guardar O.T.';
+                    saveBtn.className = 'bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 small-button';
+                    // Insertar antes del botón Cerrar
+                    const closeBtn = document.getElementById('closeOtBtn');
+                    if (closeBtn && closeBtn.parentElement === saveContainer) {
+                        saveContainer.insertBefore(saveBtn, closeBtn);
+                    } else {
+                        saveContainer.appendChild(saveBtn);
+                    }
+                }
+                if (saveBtn) {
+                    // Si la OT ya existe, ocultar Guardar O.T.; si no, mostrarlo
+                    saveBtn.style.display = isViewingExisting ? 'none' : 'inline-block';
+                    if (!saveBtn.dataset.bound) {
+                        saveBtn.addEventListener('click', async () => {
+                            try {
+                                const data = JSON.parse(previewSidebar.dataset.quoteData || '{}');
+                                const id = data.id;
+                                if (!id) return;
+                                const deliveryInput = document.getElementById('otDeliveryDate');
+                                const receptionistInput = document.getElementById('otReceptionist');
+                                const otDataMain = {};
+                                const updatedData = {};
+                                if (deliveryInput && deliveryInput.value) {
+                                    updatedData.deliveryDate = deliveryInput.value;
+                                    otDataMain.deliveryDate = deliveryInput.value;
+                                }
+                                if (receptionistInput && receptionistInput.value) {
+                                    updatedData.receptionist = receptionistInput.value;
+                                    otDataMain.receptionist = receptionistInput.value;
+                                }
+                                const original = await getProducts(id);
+                                const productos = (original && Array.isArray(original.productos) && original.productos.length > 0)
+                                    ? original.productos
+                                    : [{
+                                        material: original.material || '',
+                                        ancho: original.ancho || '',
+                                        largo: original.largo || '',
+                                        cantidad: original.cantidad || '',
+                                        precioTotal: original.precioTotal || '',
+                                        descuento: original.descuento || 0,
+                                        nota: original.nota || ''
+                                    }];
+                                const readFile = (file) => new Promise((resolve) => {
+                                    const reader = new FileReader();
+                                    reader.onload = (e) => resolve(e.target.result);
+                                    reader.readAsDataURL(file);
+                                });
+                                for (let i = 0; i < productos.length; i++) {
+                                    const descEl = document.getElementById('otDescripcionInput-' + i);
+                                    const fileEl = document.getElementById('otGraficaInput-' + i);
+                                    const otData = { ...(productos[i].otData || {}) };
+                                    const desc = descEl ? descEl.value.trim() : '';
+                                    if (desc) {
+                                        otData.descripcion = desc;
+                                        if (i === 0 && !otDataMain.descripcion) otDataMain.descripcion = desc;
+                                    }
+                                    if (fileEl && fileEl.files && fileEl.files[0]) {
+                                        const b64 = await readFile(fileEl.files[0]);
+                                        otData.imageUrl = b64;
+                                        if (i === 0 && !otDataMain.imageUrl) otDataMain.imageUrl = b64;
+                                    }
+                                    productos[i].otData = otData;
+                                }
+                                updatedData.productos = productos;
+                                updatedData.otData = otDataMain;
+                                await updateProduct(id, updatedData);
+                                try { propagateToOtherPages({ ...(original || {}), ...updatedData }); } catch(e) {}
+                                // Lock UI after save
+                                if (deliveryInput) { deliveryInput.readOnly = true; deliveryInput.classList.add('bg-gray-600','cursor-not-allowed'); }
+                                if (receptionistInput) { receptionistInput.readOnly = true; receptionistInput.classList.add('bg-gray-600','cursor-not-allowed'); }
+                                productos.forEach((p, i) => {
+                                    const fi = document.getElementById('otGraficaInput-' + i);
+                                    const te = document.getElementById('otDescripcionInput-' + i);
+                                    if (fi) fi.disabled = true;
+                                    if (te) te.readOnly = true;
+                                });
+                                saveBtn.style.display = 'none';
+                            } catch (err) { console.error('Error al guardar O.T.:', err); }
+                        });
+                        saveBtn.dataset.bound = 'true';
+                    }
+                }
+                // Aplicar modo lectura si la OT ya existe (independiente de valores individuales)
+                const deliveryEl2 = document.getElementById('otDeliveryDate');
+                const receptionistEl2 = document.getElementById('otReceptionist');
+                if (deliveryEl2) {
+                    deliveryEl2.readOnly = !!isViewingExisting;
+                    deliveryEl2.classList.toggle('bg-gray-600', !!isViewingExisting);
+                    deliveryEl2.classList.toggle('cursor-not-allowed', !!isViewingExisting);
+                }
+                if (receptionistEl2) {
+                    receptionistEl2.readOnly = !!isViewingExisting;
+                    receptionistEl2.classList.toggle('bg-gray-600', !!isViewingExisting);
+                    receptionistEl2.classList.toggle('cursor-not-allowed', !!isViewingExisting);
+                }
+            } catch (e) { console.debug('save OT setup error', e); }
+        })();
+        document.body.classList.add('body-two-panels');
+        otSidebar.classList.add('active');
+        previewSidebar.classList.add('active');
+    }
+    
+    function handleNewSaleFormSubmit(e) {
+        e.preventDefault();
+        showPreview();
+    }
+
+    // Listener para imprimir OT (no cerrar barras; usa flujo seguro centralizado)
+    document.getElementById('printOtBtn').addEventListener('click', () => {
+        safePrintOt();
+    });
+    
+    function showCompanySuggestions(inputValue) {
+        autocompletePopup.innerHTML = '';
+        if (inputValue.length < 2) {
+            autocompletePopup.classList.add('hidden');
+            return;
+        }
+
+        const uniqueClients = [...new Map(allClientsData.map(client => [client.empresa, client])).values()];
+        const matches = uniqueClients.filter(client => client.empresa && client.empresa.toLowerCase().includes(inputValue.toLowerCase()));
+        console.debug('autocomplete: input=', inputValue, 'clients=', allClientsData.length, 'matches=', matches.length);
+
+        if (matches.length > 0) { // Este bloque parece tener un error de referencia a `newGiroInput`
+            matches.slice(0, 5).forEach(client => {
+                const suggestionItem = document.createElement('div');
+                suggestionItem.className = 'suggestion-item';
+                suggestionItem.innerHTML = `
+                    <div class="font-bold">${client.empresa}</div>
+                    <div class="text-xs text-gray-400">R.U.T.: ${client.rut || 'N/A'}</div>
+                    <div class="text-xs text-gray-400">Teléfono: ${client.telefono || 'N/A'}</div>
+                `;
+                suggestionItem.addEventListener('click', () => {
+                    newEmpresaInput.value = client.empresa;
+                    newRutInput.value = client.rut || '';
+                    if (newGiroInput) newGiroInput.value = client.giro || '';
+                    newTelefonoInput.value = client.telefono || '';
+                    newCorreoInput.value = client.correo || '';
+                    newContactoInput.value = client.contacto || '';
+                    // No auto rellenar campos de producto al seleccionar historial
+                    autocompletePopup.classList.add('hidden');
+                    autocompletePopup.innerHTML = '';
+                    newRutInput.focus();
+                });
+                autocompletePopup.appendChild(suggestionItem);
+            });
+            // Ahora que los items están en el DOM, calculamos el tamaño y posicionamos el popup
+            // Usamos el popup global ubicado en el <body> y lo colocamos a la izquierda de la barra lateral
+            autocompletePopup.classList.remove('hidden');
+            autocompletePopup.style.zIndex = '9999';
+            autocompletePopup.style.pointerEvents = 'auto';
+            requestAnimationFrame(() => {
+                const popupW = autocompletePopup.offsetWidth || 350;
+                const popupH = autocompletePopup.offsetHeight || 200;
+                const inputRect = newEmpresaInput.getBoundingClientRect();
+                const sidebarRect = sidebar.getBoundingClientRect();
+
+                // Sitúa el popup a la izquierda del sidebar, alineado verticalmente con el input
+                let leftPos = Math.max(8, sidebarRect.left - popupW - 12);
+                let topPos = inputRect.top;
+
+                // Si por alguna razón no cabe a la izquierda, intentar colocarlo a la derecha del sidebar
+                if (leftPos < 8) {
+                    leftPos = Math.min(window.innerWidth - popupW - 8, sidebarRect.right + 12);
+                }
+
+                // Evitar que se salga por abajo
+                if (topPos + popupH > window.innerHeight - 8) {
+                    topPos = Math.max(8, window.innerHeight - popupH - 8);
+                }
+
+                autocompletePopup.style.position = 'fixed';
+                autocompletePopup.style.left = `${leftPos}px`;
+                autocompletePopup.style.top = `${topPos}px`;
+            });
+        } else {
+            autocompletePopup.classList.add('hidden');
+        }
+    }
+
+    // Reposicionar u ocultar popup cuando se redimensiona o se desplaza
+    window.addEventListener('resize', () => autocompletePopup.classList.add('hidden'));
+    window.addEventListener('scroll', () => autocompletePopup.classList.add('hidden'));
+    
+    // --- Lógica de cálculo de precios ---
+    function loadAllCatalogData() {
+        // Namespaces por catálogo para evitar colisiones de IDs (ej. 'default')
+        const catalogs = [
+            { ns: 'vinil_imprimible', sectionKey: 'vinil_imprimible_sections', productPrefix: 'vinil_imprimible_products_' },
+            { ns: 'vinil_corte', sectionKey: 'vinil_corte_sections', productPrefix: 'vinil_corte_products_' },
+            { ns: 'imantado', sectionKey: 'imantado_sections', productPrefix: 'imantado_products_' },
+            { ns: 'reflectante', sectionKey: 'reflectante_sections', productPrefix: 'reflectante_products_' },
+            { ns: 'planchas', sectionKey: 'planchas_sections', productPrefix: 'planchas_products_' },
+            { ns: 'plancha_reflectante', sectionKey: 'plancha_reflectante_sections', productPrefix: 'plancha_reflectante_products_' }
+        ];
+
+        allCatalogSections = [];
+        allCatalogProducts = [];
+
+        // Cargar secciones con ID namespeado
+        catalogs.forEach(({ ns, sectionKey }) => {
+            const sectionsJson = localStorage.getItem(sectionKey);
+            if (!sectionsJson) return;
+            try {
+                const sections = JSON.parse(sectionsJson);
+                sections.forEach(sec => {
+                    allCatalogSections.push({ ...sec, id: `${ns}:${sec.id}`, __ns: ns });
+                });
+            } catch (_) {}
+        });
+
+        // Cargar productos con sectionId namespeado
+        catalogs.forEach(({ ns, productPrefix }) => {
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (!key || !key.startsWith(productPrefix)) continue;
+                try {
+                    const rawSectionId = key.replace(productPrefix, '');
+                    const products = JSON.parse(localStorage.getItem(key));
+                    products.forEach(p => {
+                        allCatalogProducts.push({ ...p, sectionId: `${ns}:${rawSectionId}`, __ns: ns });
+                    });
+                } catch (_) {}
+            }
+        });
+
+        // Poblar el selector de categorías
+        const categorySelect = document.getElementById('newMaterialCategory');
+        while (categorySelect.options.length > 1) categorySelect.remove(1);
+        allCatalogSections.forEach(sec => {
+            const option = new Option(sec.title, sec.id);
+            categorySelect.add(option.cloneNode(true));
+        });
+    }
+
+    // When a section is selected, we populate the hidden product select (for manual override)
+    // but the default UX is section-only: the price selection will be automatic based on section rows.
+    newMaterialCategoryInput.addEventListener('change', (e) => {
+        const selectedSectionId = e.target.value;
+        const productSelect = document.getElementById('newMaterial');
+        productSelect.innerHTML = '<option value="">2. Seleccione un producto...</option>'; // Reset
+
+        if (selectedSectionId) {
+            const productsInSection = allCatalogProducts.filter(p => p.sectionId === selectedSectionId);
+            productsInSection.forEach(p => {
+                const option = new Option(`${p.nombre_producto} (${p.medida})`, p.id);
+                productSelect.add(option);
+            });
+            // Hide by default (user selects only the section). Keep it available as manual override.
+            productSelect.style.display = 'none';
+        } else {
+            productSelect.style.display = 'none';
+        }
+    });
+
+    // --- Helpers to pick best matching product row inside a section ---
+    function parseMedidaString(medidaStr) {
+        // Returns an object { type: 'exact'|'hasta'|'range', w: Number, h: Number, maxW: Number, maxH: Number }
+        if (!medidaStr || typeof medidaStr !== 'string') return null;
+        const s = medidaStr.toLowerCase().trim();
+        // Standardize separators
+        const cleaned = s.replace(/×|x|X/g, 'x').replace(/\s+/g, ' ');
+
+        // hasta 50x50, <=50x50, <50x50
+        const hastaMatch = cleaned.match(/hasta\s*(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/);
+        if (hastaMatch) {
+            return { type: 'hasta', maxW: parseFloat(hastaMatch[1]), maxH: parseFloat(hastaMatch[2]) };
+        }
+
+        const leMatch = cleaned.match(/^(<=|<)\s*(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/);
+        if (leMatch) {
+            return { type: 'hasta', maxW: parseFloat(leMatch[2]), maxH: parseFloat(leMatch[3]) };
+        }
+
+        // Exact dimension like 25x25
+        const exactMatch = cleaned.match(/^(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/);
+        if (exactMatch) {
+            return { type: 'exact', w: parseFloat(exactMatch[1]), h: parseFloat(exactMatch[2]) };
+        }
+
+        // If only one number provided, treat as square
+        const singleMatch = cleaned.match(/^(\d+(?:\.\d+)?)/);
+        if (singleMatch) {
+            const v = parseFloat(singleMatch[1]);
+            return { type: 'exact', w: v, h: v };
+        }
+
+        return null;
+    }
+
+    function measureDistance(aW, aH, bW, bH) {
+        // Use area-relative difference as main metric
+        const areaA = aW * aH;
+        const areaB = bW * bH;
+        return Math.abs(areaA - areaB);
+    }
+
+    function findBestProductRowForSection(sectionId, anchoCm, largoCm) {
+        const products = allCatalogProducts.filter(p => p.sectionId === sectionId);
+        if (!products || products.length === 0) return null;
+        const aW = parseFloat(anchoCm) || 0;
+        const aH = parseFloat(largoCm) || 0;
+        if (!aW || !aH) return null;
+
+        // Prefer rows that are 'hasta' (range) that include the size; among them, take the smallest that fits.
+        const mmW = aW; const mmH = aH; // stored in cm
+
+        const hastaFits = products.map(p => ({ p, parsed: parseMedidaString(p.medida) }))
+            .filter(x => x.parsed && x.parsed.type === 'hasta' && x.parsed.maxW >= mmW && x.parsed.maxH >= mmH)
+            .sort((a, b) => (a.parsed.maxW * a.parsed.maxH) - (b.parsed.maxW * b.parsed.maxH));
+        if (hastaFits.length > 0) return hastaFits[0].p;
+
+        // Otherwise, find the exact/closest by area
+        const candidates = products.map(p => ({ p, parsed: parseMedidaString(p.medida) }))
+            .filter(x => x.parsed && (x.parsed.type === 'exact'))
+            .map(x => ({ p: x.p, w: x.parsed.w, h: x.parsed.h }));
+
+        if (candidates.length === 0) {
+            // fallback: return first product
+            return products[0];
+        }
+
+        // Convert catalog sizes to cm if they were written in assumed units (catalog likely in cm)
+        // Compare using area distance
+        let best = candidates[0];
+        let bestDist = measureDistance(best.w, best.h, mmW, mmH);
+        for (let i = 1; i < candidates.length; i++) {
+            const c = candidates[i];
+            const dist = measureDistance(c.w, c.h, mmW, mmH);
+            if (dist < bestDist) {
+                best = c;
+                bestDist = dist;
+            }
+        }
+
+        return best.p || products[0];
+    }
+
+    // calcularPrecioProducto can accept either a productId (legacy) or a sectionId (new flow)
+    function calcularPrecioProducto(productOrSectionId, anchoCm, largoCm, cantidad) {
+        // If the provided id matches a product, prefer that (manual override)
+        let product = allCatalogProducts.find(p => p.id === productOrSectionId);
+        if (!product) {
+            // treat it as sectionId and try to find best match
+            product = findBestProductRowForSection(productOrSectionId, anchoCm, largoCm);
+        }
+
+        if (!product || !product.presion_m2) return 0;
+
+        const anchoM = parseFloat(anchoCm) / 100;
+        const largoM = parseFloat(largoCm) / 100;
+        const cantidadNum = parseInt(cantidad) || 0;
+        const precioM2 = parseFloat(product.presion_m2);
+
+        if (isNaN(anchoM) || isNaN(largoM) || isNaN(cantidadNum) || isNaN(precioM2)) return 0;
+
+        return (anchoM * largoM * precioM2 * cantidadNum);
+    }
+
+    (async function init() {
+        if (useFirebase) {
+            try {
+                const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.7.0/firebase-app.js");
+                const { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/11.7.0/firebase-auth.js");
+                const { getFirestore, doc, getDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, query, orderBy, serverTimestamp, setLogLevel } = await import("https://www.gstatic.com/firebasejs/11.7.0/firebase-firestore.js");
+                const { getStorage, ref, uploadBytes, getDownloadURL } = await import("https://www.gstatic.com/firebasejs/11.7.0/firebase-storage.js");
+
+                // Tu configuración de Firebase
+                const firebaseConfig = {
+                  apiKey: "AIzaSyC5EPQVNkEsryh-tLQjt7re296qoRlxzpA",
+                  authDomain: "imprenta-banners.firebaseapp.com",
+                  databaseURL: "https://imprenta-banners-default-rtdb.europe-west1.firebasedatabase.app",
+                  projectId: "imprenta-banners",
+                  storageBucket: "imprenta-banners.appspot.com",
+                  messagingSenderId: "238549378705",
+                  appId: "1:238549378705:web:3c817b8aa8d224db7b8130",
+                  measurementId: "G-H7ZS64L19S"
+                };
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+                const app = initializeApp(firebaseConfig);
+                const db = getFirestore(app);
+                const storage = getStorage(app);
+                const auth = getAuth(app);
+                setLogLevel('Debug');
+                
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        productsCollectionRef = collection(db, `artifacts/${appId}/users/${user.uid}/vinil-products`);
+                        const productsRef = query(productsCollectionRef, orderBy('timestamp', 'desc'));
+                        onSnapshot(productsRef, (snapshot) => {
+                            const products = [];
+                            allClientsData = [];
+                            snapshot.forEach((doc) => {
+                                const data = doc.data();
+                                products.push({ id: doc.id, ...data });
+                                allClientsData.push({ id: doc.id, ...data });
+                            });
+                            renderTable(products);
+                        });
+                    } else {
+                        renderTable([]);
+                        allClientsData = [];
+                    }
+                });
+
+                addProduct = async (newProduct) => {
+                    const user = auth.currentUser;
+                    if (!user) throw new Error("Usuario no autenticado.");
+
+                    // Procesar imágenes de OT para cada producto
+                    if (Array.isArray(newProduct.productos)) {
+                        for (const producto of newProduct.productos) {
+                            if (producto.otData && producto.otData.imageFile) {
+                                const file = producto.otData.imageFile;
+                                const quoteId = newProduct.id || Date.now().toString(); // Usar un ID consistente
+                                const filePath = `artifacts/${appId}/users/${user.uid}/ot_images/${quoteId}/${file.name}`;
+                                const storageRef = ref(storage, filePath);
+                                
+                                await uploadBytes(storageRef, file);
+                                const downloadURL = await getDownloadURL(storageRef);
+                                
+                                producto.otData.imageUrl = downloadURL;
+                                delete producto.otData.imageFile; // Eliminar el objeto File antes de guardar en Firestore
+                            }
+                        }
+                    }
+
+                    // Guardar la cotización completa
+                    const newDocRef = doc(collection(db, `artifacts/${appId}/users/${user.uid}/vinil-products`));
+                    const productData = { ...newProduct, timestamp: serverTimestamp() };
+                    await setDoc(newDocRef, productData);
+                    
+                    // Retornar el producto guardado con los datos de OT procesados
+                    return {
+                        ...productData,
+                        id: newDocRef.id,
+                        timestamp: Date.now() // Usar timestamp local para consistencia
+                    };
+                };
+                updateProduct = (id, updatedData) => updateDoc(doc(productsCollectionRef, id), updatedData);
+                deleteProduct = (id) => deleteDoc(doc(productsCollectionRef, id));
+
+                getProducts = async (id) => {
+                    const docSnap = await getDoc(doc(productsCollectionRef, id));
+                    // Devolver datos junto con el ID del documento
+                    return docSnap.exists() ? { id: docSnap.id, ...docSnap.data() } : null;
+                };
+
+                // Función para subir imagen a Firebase Storage
+                window.uploadOtImage = async (file, quoteId) => {
+                    if (!file) return null;
+                    const user = auth.currentUser;
+                    if (!user) {
+                        console.error("Usuario no autenticado para subir imagen.");
+                        return null;
+                    }
+                    const filePath = `artifacts/${appId}/users/${user.uid}/ot_images/${quoteId}/${file.name}`;
+                    const storageRef = ref(storage, filePath);
+                    await uploadBytes(storageRef, file);
+                    const downloadURL = await getDownloadURL(storageRef);
+                    return downloadURL;
+                };
+
+            } catch (e) {
+                console.error("Error initializing Firebase:", e);
+                initLocalStorage();
+            }
+        } else { 
+            initLocalStorage();
+        }
+
+        function initLocalStorage() {
+            const products = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]').sort((a, b) => b.timestamp - a.timestamp);
+            allClientsData = products;
+            renderTable(products);
+            
+            addProduct = (newProduct) => {
+                const products = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
+            
+                // Procesar imágenes de OT directamente sobre newProduct.productos
+                const imagePromises = [];
+                if (Array.isArray(newProduct.productos)) {
+                    newProduct.productos.forEach(producto => {
+                        if (producto.otData && producto.otData.imageFile) {
+                            const file = producto.otData.imageFile;
+                            const reader = new FileReader();
+                            const promise = new Promise((resolve) => {
+                                reader.onload = (e) => {
+                                    producto.otData.imageUrl = e.target.result; // Guardar como base64
+                                    delete producto.otData.imageFile;
+                                    resolve();
+                                };
+                                reader.readAsDataURL(file);
+                            });
+                            imagePromises.push(promise);
+                        }
+                    });
+                }
+            
+                // Esperar a que todas las imágenes se conviertan antes de guardar
+                return Promise.all(imagePromises).then(() => {
+                    const newDoc = { ...newProduct, id: Date.now().toString(), timestamp: Date.now() };
+                    products.push(newDoc);
+                    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(products));
+                    allClientsData = products;
+                    renderTable(products.sort((a, b) => b.timestamp - a.timestamp));
+                    
+                    // Retornar el documento guardado con los datos de OT procesados
+                    return newDoc;
+                });
+            };
+
+            updateProduct = async (id, updatedData) => {
+                let products = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
+                products = products.map(p => p.id === id ? { ...p, ...updatedData } : p);
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(products));
+                allClientsData = products;
+                renderTable(products.sort((a, b) => b.timestamp - a.timestamp));
+            };
+
+            deleteProduct = async (id) => {
+                let products = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
+                products = products.filter(p => p.id !== id);
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(products));
+                allClientsData = products;
+                renderTable(products.sort((a, b) => b.timestamp - a.timestamp));
+            };
+
+            getProducts = async (id) => {
+                const products = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
+                return products.find(p => p.id === id);
+            };
+        }
+
+        // Cargar todos los productos del catálogo para el cálculo de precios
+        loadAllCatalogData();
+
+        // La gestión de productos (tabs y estado) se maneja en el ámbito superior para que la previsualización incluya todos los productos.
+
+        let editProductosCotizacion = [
+            {
+                material: '',
+                ancho: '',
+                largo: '',
+                cantidad: '',
+                precioTotal: 0,
+                nota: ''
+            }
+        ];
+        let editProductoActual = 0;
+
+        function renderEditProductTabs() {
+            const editProductTabs = document.getElementById('editProductTabs');
+            editProductTabs.innerHTML = '';
+            editProductosCotizacion.forEach((prod, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-8 h-8 rounded-full ${editProductoActual === idx ? 'bg-blue-600 border-2 border-blue-700' : 'bg-blue-500 opacity-80 hover:opacity-100'} text-white font-bold flex items-center justify-center focus:outline-none mx-0.5`;
+                btn.textContent = idx + 1;
+                btn.dataset.index = idx;
+                btn.onclick = () => {
+                    guardarEditProductoActual();
+                    editProductoActual = idx;
+                    cargarEditProductoActual();
+                    renderEditProductTabs();
+                };
+                editProductTabs.appendChild(btn);
+            });
+            const plusBtn = document.createElement('button');
+            plusBtn.type = 'button';
+            plusBtn.className = 'w-8 h-8 rounded-full bg-blue-500 text-white font-bold flex items-center justify-center focus:outline-none opacity-80 hover:opacity-100 mx-0.5';
+            plusBtn.id = 'addEditProductBtn';
+            plusBtn.textContent = '+';
+            plusBtn.onclick = () => {
+                guardarEditProductoActual();
+            productosCotizacion.push({ // Add a new empty product
+                    material: '',
+                    ancho: '',
+                    largo: '',
+                    cantidad: '',
+                precioTotal: 0,
+                    nota: ''
+                });
+                editProductoActual = editProductosCotizacion.length - 1;
+                cargarEditProductoActual();
+                renderEditProductTabs();
+            };
+            editProductTabs.appendChild(plusBtn);
+        }
+
+        function guardarEditProductoActual() {
+            editProductosCotizacion[editProductoActual] = {
+                material: document.getElementById('editMaterial').value,
+                ancho: document.getElementById('editAncho').value,
+                largo: document.getElementById('editLargo').value,
+                cantidad: document.getElementById('editCantidad').value,
+                precioTotal: calcularPrecioProducto(document.getElementById('editMaterial').value, document.getElementById('editAncho').value, document.getElementById('editLargo').value, document.getElementById('editCantidad').value),
+                nota: document.getElementById('editNota').value
+            };
+        }
+
+        function cargarEditProductoActual() {
+            const prod = editProductosCotizacion[editProductoActual];
+            document.getElementById('editMaterial').value = prod.material || '';
+            document.getElementById('editAncho').value = prod.ancho || '';
+            document.getElementById('editLargo').value = prod.largo || '';
+            document.getElementById('editCantidad').value = prod.cantidad || '';
+            document.getElementById('editNota').value = prod.nota || '';
+        }
+
+        renderEditProductTabs();
+        cargarEditProductoActual();
+
+        newEmpresaInput.addEventListener('input', (e) => {
+            showCompanySuggestions(e.target.value);
+        });
+        
+        newSaleForm.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const activeElement = document.activeElement;
+                // CORRECCIÓN: Si el elemento activo es un botón de submit, no hacer nada y dejar que el navegador maneje el evento.
+                // Esto permite que al presionar Enter sobre el botón "Previsualizar" se envíe el formulario.
+                if (activeElement.tagName === 'BUTTON' && activeElement.type === 'submit') {
+                    return;
+                }
+
+                const formElements = Array.from(newSaleForm.elements).filter(el => el.type !== 'hidden');
+                const currentIndex = formElements.indexOf(activeElement);
+                
+                if (activeElement.id === 'newNota' || currentIndex === formElements.length - 1) {
+                    e.preventDefault(); 
+                    handleNewSaleFormSubmit(e);
+                } else {
+                    e.preventDefault();
+                    if (currentIndex > -1 && currentIndex < formElements.length - 1) {
+                        formElements[currentIndex + 1].focus();
+                    }
+                }
+            }
+        });
+        
+        // CORRECCIÓN: Se elimina el listener 'keydown' para 'Enter' que causaba conflictos.
+        // El evento 'submit' se encarga de manera nativa de manejar tanto el clic en el botón como la tecla Enter en los campos.
+        newSaleForm.addEventListener('submit', handleNewSaleFormSubmit);
+       
+        document.getElementById('otBtn').addEventListener('click', () => {
+            showOtPanel();
+        });
+        
+        document.getElementById('editPreviewBtn').addEventListener('click', () => {
+            const data = JSON.parse(previewSidebar.dataset.quoteData);
+            
+            newEmpresaInput.value = data.empresa;
+            newRutInput.value = data.rut;
+            if (newGiroInput) newGiroInput.value = data.giro;
+            newTelefonoInput.value = data.telefono;
+            newCorreoInput.value = data.correo;
+            newContactoInput.value = data.contacto;
+            // Rellenar la lista de productos para edición desde la previsualización
+            productosCotizacion = (Array.isArray(data.productos) && data.productos.length > 0)
+                ? data.productos.map(p => ({
+                    category: p.category || '', // <-- AÑADIDO: Recuperar la categoría
+                    material: p.material || '',
+                    ancho: p.ancho || '',
+                    largo: p.largo || '',
+                    cantidad: p.cantidad || '',
+                    precioTotal: p.precioTotal || '',
+                    descuento: p.descuento || '',
+                    nota: p.nota || ''
+                }))
+                : [{
+                    category: '',
+                    material: '',
+                    ancho: '',
+                    largo: '',
+                    cantidad: '',
+                    precioTotal: 0,
+                    descuento: '',
+                    nota: ''
+                }];
+            productoActual = 0;
+            renderProductTabs();
+            cargarProductoActual();
+            newNotaInput.value = data.nota;
+            
+            previewSidebar.classList.remove('active');
+            otSidebar.classList.remove('active');
+            document.body.classList.remove('body-two-panels');
+            sidebar.classList.add('active');
+        });
+
+        document.getElementById('closeOtBtn').addEventListener('click', () => {
+            otSidebar.classList.remove('active');
+            previewSidebar.classList.remove('ot-active');
+            document.body.classList.remove('body-two-panels');
+            // Limpiar el contenedor de la grilla de OT
+            const otGridContainer = document.getElementById('otGridContainer');
+            if (otGridContainer) {
+                otGridContainer.innerHTML = '';
+            }
+            // No es necesario resetear el formulario principal aquí, solo el panel de OT.
+        });
+        
+        // Hooks de impresión consolidados más abajo (safePrint / safePrintOt)
+
+        document.getElementById('cancelPreviewBtn').addEventListener('click', () => {
+            previewSidebar.classList.remove('active');
+            otSidebar.classList.remove('active');
+            document.body.classList.remove('body-two-panels');
+            resetNewSaleForm();
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!autocompletePopup.contains(e.target) && e.target !== newEmpresaInput) {
+                autocompletePopup.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('openFormBtn').addEventListener('click', () => {
+            currentEditingId = null; // Asegurarse de que no estamos en modo edición
+            sidebar.classList.add('active');
+            editSidebar.classList.remove('active');
+            previewSidebar.classList.remove('active');
+            otSidebar.classList.remove('active');
+            document.body.classList.remove('body-two-panels');
+            newEmpresaInput.focus();
+        });
+
+        document.getElementById('cancelBtn').addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            resetNewSaleForm(); // Usa la nueva función para un reseteo completo
+        });
+
+        tableBody.addEventListener('click', async (e) => {
+            const editButton = e.target.closest('.ot-row-btn'); // Cambiado para que sea el botón de lápiz/OT
+            const otButton = e.target.closest('.ot-row-btn');
+            const deleteButton = e.target.closest('.delete-btn');
+
+            if (otButton) {
+                const id = otButton.getAttribute('data-id');
+                const data = await getProducts(id);
+                if (data) {
+                    openOtForRecord(data, id);
+                } else {
+                    // Si se abre desde la lista, los botones deben estar visibles por defecto
+                    const otBtn = document.getElementById('otBtn');
+                    const closeOtBtn = document.getElementById('closeOtBtn');
+                    if (otBtn) otBtn.style.display = 'inline-block';
+                    if (closeOtBtn) closeOtBtn.style.display = 'inline-block';
+                }
+                return; // No continuar con otros manejadores
+            }
+
+            if (editButton) {
+                const id = editButton.getAttribute('data-id');
+                currentEditingId = id; // Guardar el ID que estamos editando
+                const data = await getProducts(id);
+                if (data) {
+                    document.getElementById('editSaleId').value = id;
+                    document.getElementById('editEmpresa').value = data.empresa || '';
+                    document.getElementById('editRut').value = data.rut || '';
+                    document.getElementById('editGiro').value = data.giro || '';
+                    document.getElementById('editTelefono').value = data.telefono || '';
+                    document.getElementById('editCorreo').value = data.correo || '';
+                    document.getElementById('editContacto').value = data.contacto || '';
+
+                    // Preparar productos para edición (compatibilidad con esquema antiguo y nuevo)
+                    editProductosCotizacion = (Array.isArray(data.productos) && data.productos.length > 0)
+                        ? data.productos.map(p => ({
+                            material: p.material || '',
+                            ancho: p.ancho || '',
+                            largo: p.largo || '',
+                            cantidad: p.cantidad || '',
+                            precioTotal: p.precioTotal || '',
+                            nota: p.nota || ''
+                        }))
+                        : [{
+                            material: data.material || '',
+                            ancho: data.ancho || '',
+                            largo: data.largo || '',
+                            cantidad: data.cantidad || '',
+                            precioTotal: data.precioTotal || 0,
+                            nota: data.nota || ''
+                        }];
+                    editProductoActual = 0;
+                    renderEditProductTabs();
+                    cargarEditProductoActual();
+
+                    editSidebar.classList.add('active');
+                    sidebar.classList.remove('active');
+                    previewSidebar.classList.remove('active');
+                    otSidebar.classList.remove('active');
+                    document.body.classList.remove('body-two-panels');
+                }
+            }
+            if (deleteButton) {
+                saleToDeleteId = deleteButton.getAttribute('data-id');
+                deleteModal.style.display = 'flex'; 
+            }
+        });
+
+        document.getElementById('cancelEditBtn').addEventListener('click', () => {
+            editSidebar.classList.remove('active');
+            document.getElementById('editSaleForm').reset();
+        });
+
+        document.getElementById('editSaleForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const saleId = document.getElementById('editSaleId').value;
+            
+            const ancho = parseFloat(document.getElementById('editAncho').value) || 0;
+            const largo = parseFloat(document.getElementById('editLargo').value) || 0;
+            const cantidad = parseInt(document.getElementById('editCantidad').value) || 0;
+            
+            const updatedData = {
+                empresa: document.getElementById('editEmpresa').value,
+                rut: document.getElementById('editRut').value,
+                giro: document.getElementById('editGiro').value,
+                telefono: document.getElementById('editTelefono').value,
+                correo: document.getElementById('editCorreo').value,
+                contacto: document.getElementById('editContacto').value,
+                material: document.getElementById('editMaterial').value,
+                ancho: ancho,
+                largo: largo,
+                cantidad: cantidad,
+                precioTotal: calcularPrecioProducto(document.getElementById('editMaterial').value, ancho, largo, cantidad),
+                nota: document.getElementById('editNota').value,
+            };
+            
+            editSidebar.classList.remove('active');
+            
+            updateProduct(saleId, updatedData)
+                .catch(error => {
+                    console.error("Error al actualizar la cotización:", error);
+                });
+        });
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+            if (saleToDeleteId) {
+                deleteModal.style.display = 'none';
+
+                deleteProduct(saleToDeleteId)
+                    .catch(error => {
+                        console.error("Error al eliminar la cotización:", error);
+                        saleToDeleteId = null;
+                    });
+            }
+        });
+
+        document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+            deleteModal.style.display = 'none';
+            saleToDeleteId = null;
+        });
+    })();
+
+    // --- Lógica de Guardado y Eventos de Botones (Centralizada) ---
+
+    document.getElementById('printBtn').addEventListener('click', safePrint);
+    document.getElementById('printOtBtn').addEventListener('click', function() {
+        console.log('Print OT button clicked');
+        safePrintOt();
+    });
+
+  // Ensure the visible "Previsualizar" button always opens the preview correctly
+  (function(){
+    const previewBtn = document.getElementById('previewBtn');
+    if (!previewBtn) return;
+    let __previewLock = false;
+    previewBtn.addEventListener('click', (ev) => {
+      // Prevent default form submission double-handling and ensure a single invocation
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (__previewLock) return;
+      __previewLock = true;
+      try {
+        // Guardar el producto actual y abrir la previsualización usando la lógica existente
+        if (typeof guardarProductoActual === 'function') guardarProductoActual();
+        if (typeof showPreview === 'function') showPreview();
+      } catch (err) {
+        console.error('Error al abrir previsualización:', err);
+      } finally {
+        // liberar el lock tras un corto intervalo para permitir nuevas acciones
+        setTimeout(() => { __previewLock = false; }, 300);
+      }
+    });
+  })();
+
+    document.getElementById('saveQuoteBtn').addEventListener('click', () => {
+        const otWasActive = otSidebar.classList.contains('active');
+        let data = JSON.parse(previewSidebar.dataset.quoteData); // Usar let para poder reasignar
+
+        const mats = summarizeMaterials(data.productos);
+        const medidas = summarizeMedidas(data.productos);
+        const { neto, iva, total } = computeTotals(data.productos);
+
+        // Preparar recolección de datos OT y adjuntar archivos para que addProduct los procese
+        let hasAnyOtData = false;
+        const otDataMain = {};
+
+        if (otWasActive) {
+            const deliveryDateInput = document.getElementById('otDeliveryDate');
+      const receptionistInput = document.getElementById('otReceptionist');
+            if (deliveryDateInput && deliveryDateInput.value) {
+                data.deliveryDate = deliveryDateInput.value;
+                otDataMain.deliveryDate = deliveryDateInput.value;
+            }
+
+            data.productos.forEach((producto, index) => {
+                const descripcionInput = document.getElementById(`otDescripcionInput-${index}`);
+                const graficaInput = document.getElementById(`otGraficaInput-${index}`);
+                const descripcion = descripcionInput ? descripcionInput.value.trim() : ''; // Definir antes de usar
+                const file = graficaInput && graficaInput.files[0] ? graficaInput.files[0] : null;
+
+                if (descripcion || file) {
+                    producto.otData = producto.otData || {};
+                    if (descripcion) { // Ahora 'descripcion' está definida y se puede usar aquí
+                        producto.otData.descripcion = descripcion;
+                        hasAnyOtData = true;
+                        if (index === 0) otDataMain.descripcion = descripcion;
+                    }
+                    if (file) {
+                        // Adjuntar el objeto File para que addProduct() lo procese y genere imageUrl
+                        producto.otData.imageFile = file;
+                        hasAnyOtData = true;
+                    }
+                    // Solo para el primer producto, mantener referencia de imagen/desc
+                    if (index === 0) {
+                        otDataMain.descripcion = otDataMain.descripcion || producto.otData.descripcion;
+                        // imageUrl se completará por addProduct() si existe imageFile
+                        otDataMain.imageUrl = otDataMain.imageUrl || producto.otData.imageUrl || '';
+                    }
+                }
+            });
+
+            // Agregar otros datos relevantes de OT
+            
+      // Requerir que entrega y recepcionista estén presentes si el panel OT está activo
+      const deliveryVal = deliveryDateInput ? (deliveryDateInput.value || '').trim() : '';
+      const receptionistVal = receptionistInput ? (receptionistInput.value || '').trim() : '';
+      if (!deliveryVal || !receptionistVal) {
+        alert('Por favor complete "Entrega" y "Recepcionista" antes de guardar la cotización.');
+        // Si falta alguno, cancelar el guardado
+        return;
+      }
+
+      if (hasAnyOtData) {
+        // asignar temporalmente, la imagen se completará al resolverse las promesas
+        if (receptionistInput && receptionistInput.value) {
+          otDataMain.receptionist = receptionistInput.value;
+        }
+        data.otData = otDataMain;
+      } else {
+        // Aunque no haya contenido adicional, asegurarse de incluir la recepcionista
+        otDataMain.receptionist = receptionistVal;
+        data.otData = otDataMain;
+      }
+
+            // Volver a guardar los datos actualizados en el dataset del previewSidebar
+            previewSidebar.dataset.quoteData = JSON.stringify(data);
+        }
+
+        // Construir el objeto final para guardar
+        const newQuote = {
+            ...data,
+            materialResumen: mats,
+            medidaResumen: medidas,
+            totalNeto: neto,
+            totalIVA: iva,
+            totalConIVA: total,
+        };
+
+    // Persist receptionist at top-level so it remains part of the saved quote
+    if (data.otData && data.otData.receptionist) {
+      newQuote.receptionist = data.otData.receptionist;
+    }
+
+        // Si el panel de OT no estaba activo, asegurarse de que no haya datos de OT residuales
+        if (!otWasActive) {
+            delete newQuote.otData;
+        }
+
+        // Guardar la cotización (addProduct se encargará de procesar imageFile si existe)
+        addProduct(newQuote)
+            .then((savedQuote) => {
+                // Notificar a otras ventanas para que se actualicen.
+                // Esto es más robusto que acceder directamente al localStorage de otras páginas.
+                try {
+                    if (window.parent && window.parent !== window) {
+                        window.parent.postMessage({ type: 'vinil:new-sale' }, '*');
+                    }
+                } catch (e) {
+                    console.error("Error al notificar a la ventana padre:", e);
+                }
+                
+                // Usar los datos guardados (con imágenes procesadas) para propagar a otras páginas
+                const quoteToPropagate = savedQuote || newQuote;
+                propagateToOtherPages(quoteToPropagate);
+
+                previewSidebar.classList.remove('active');
+                otSidebar.classList.remove('active');
+                document.body.classList.remove('body-two-panels');
+                resetNewSaleForm();
+            })
+            .catch(error => console.error('Error al agregar la cotización:', error));
+    });
+
+    function resetNewSaleForm() {
+        newSaleForm.reset();
+        newEmpresaInput.value = '';
+        newRutInput.value = ''; // El input de giro ya no existe.
+        newTelefonoInput.value = '';
+        newCorreoInput.value = '';
+        newMaterialCategoryInput.value = '';
+        newMaterialInput.style.display = 'none';
+        newContactoInput.value = '';
+        newMaterialInput.value = '';
+        newAnchoInput.value = '';
+        newLargoInput.value = '';
+        newCantidadInput.value = '';
+        newDescuentoInput.value = '';
+        newNotaInput.value = '';
+        
+        // Resetear la lista de productos
+        productosCotizacion = [{
+            material: '',
+            ancho: '',
+            largo: '',
+            cantidad: '',
+            precioTotal: 0,
+            descuento: '',
+            nota: ''
+        }];
+        productoActual = 0;
+        renderProductTabs();
+        cargarProductoActual();
+    }
+
+    // --- Lógica de Impresión (safe - evita múltiples diálogos) ---
+    // Lock para prevenir reentradas y múltiples invocaciones a window.print()
+    let __printingLock = false;
+
+    function safePrint() {
+        if (__printingLock) return;
+        __printingLock = true;
+
+        previewSidebar.classList.add('active');
+
+        // Enviar mensaje al padre (index.html) para que gestione la impresión.
+        // Si no está en un iframe, el mensaje no se recibirá y no pasará nada,
+        // pero el comportamiento de `window.print()` se manejará con los estilos @media print.
+        window.parent.postMessage({ type: 'print-iframe-content' }, '*');
+
+    if (__printingLock) return;
+    __printingLock = true;
+
+        // Asegurarse de que el panel de previsualización esté activo.
+        previewSidebar.classList.add('active');
+(function () {
+  'use strict';
+
+  // ============================
+  // Configuración (ajusta selectores a tu UI)
+  // ============================
+  const config = {
+    ivaRate: 0.19,
+    defaultRegistrySectionTitle: null,
+    selectors: {
+      // Controles de cotización (en la página de cotización)
+      quote: {
+        // Opción 1: un SELECT/INPUT con el producto
+        product: '#producto-select',
+
+        // Opción 2: radios con nombre 'producto' o 'material' (autodetectados si product no existe)
+        // En caso de radios: se usará el label asociado o el value del radio como nombre del producto.
+
+        widthCm: '#ancho-cm',
+        heightCm: '#alto-cm',
+        quantity: '#cantidad',
+
+        discountType: '#descuento-tipo',      // 'porcentaje' | 'monto'
+        discountValue: '#descuento-valor',    // numérico
+
+        // Salidas
+        subtotalOutput: '#subtotal-neto',
+        netoFinalOutput: '#neto-final',
+        ivaOutput: '#iva',
+        totalOutput: '#total-final',
+
+        // Título de sección donde está la tabla de registro de precios (si se usa dentro de la misma página)
+        sectionTitleSource: '#seccion-precios-select',
+
+        // Caja opcional para errores
+        errorBox: '#cotizacion-error'
+      },
+
+      // Previsualización: si existe, se sincroniza el nombre del producto
+      preview: {
+        panel: '#previewSidebar',
+        productText: '#preview-producto, #previewProductoNombre, .preview-producto, [data-preview="producto"]',
+        // Si en el preview tienes elementos de producto con data-product="vinil imprimible", se marcarán
+        productItems: '[data-product]'
+      }
+    }
+  };
+
+  // ============================
+  // Utilidades
+  // ============================
+  function normalizeText(s) {
+    return (s || '')
+      .toString()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase();
+  }
+
+  function parseFloatLocale(s) {
+    if (typeof s === 'number') return s;
+    if (!s) return NaN;
+    const str = String(s).trim();
+    let clean = str.replace(/\s/g, '');
+    const comma = clean.indexOf(',');
+    const dot = clean.indexOf('.');
+    if (comma >= 0 && dot >= 0) {
+      if (comma > dot) {
+        clean = clean.replace(/\./g, '').replace(',', '.');
+      } else {
+        clean = clean.replace(/,/g, '');
+      }
+    } else if (comma >= 0) {
+      clean = clean.replace(',', '.');
+    }
+    clean = clean.replace(/[^0-9.\-]/g, '');
+    return parseFloat(clean);
+  }
+
+  function formatNumber(n, decimals = 2) {
+    if (!isFinite(n)) return '';
+    return n.toLocaleString('es-CL', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function getEl(selector) {
+    try {
+      if (!selector) return null;
+      return document.querySelector(selector);
+    } catch {
+      return null;
+    }
+  }
+
+  function setElementValueOrText(el, value) {
+    if (!el) return;
+    if ('value' in el) el.value = value;
+    else el.textContent = value;
+  }
+
+  function showError(message) {
+    const box = getEl(config.selectors.quote.errorBox);
+    if (box) {
+      box.textContent = message || '';
+      box.style.display = message ? '' : 'none';
+    } else if (message) {
+      console.warn('[Cotización] ' + message);
+    }
+  }
+
+  // ============================
+  // Lectura robusta del Producto seleccionado
+  // ============================
+  function getSelectedProductFromUI() {
+    // 1) Intentar select/input directo
+    const productSelector = config.selectors.quote.product;
+    const productEl = getEl(productSelector);
+    if (productEl) {
+      const tag = (productEl.tagName || '').toLowerCase();
+      let v = '';
+      if (tag === 'select') {
+        const opt = productEl.options[productEl.selectedIndex];
+        v = (opt && opt.text) ? opt.text : productEl.value;
+      } else {
+        v = productEl.value || productEl.textContent;
+      }
+      if (v && String(v).trim() !== '') return String(v).trim();
+    }
+
+    // 2) Intentar radios por nombre 'producto' o 'material'
+    const radioGroups = [
+      ...document.querySelectorAll('input[type="radio"][name*="producto" i]'),
+      ...document.querySelectorAll('input[type="radio"][name*="material" i]')
+    ];
+    if (radioGroups.length) {
+      const checked = radioGroups.find(r => r.checked);
+      if (checked) {
+        // Preferir label asociado; si no existe, usar el value
+        let labelText = '';
+        if (checked.labels && checked.labels.length > 0) {
+          labelText = (checked.labels[0].textContent || '').trim();
+        } else {
+          // fallback: buscar <label for=...>
+          const lbl = document.querySelector(`label[for="${checked.id}"]`);
+          labelText = lbl ? (lbl.textContent || '').trim() : '';
+        }
+        const productName = labelText || checked.value || '';
+        if (productName) return productName.trim();
+      }
+    }
+
+    return null;
+  }
+
+  // ============================
+  // Parsing de la tabla de registro de precios (misma página)
+  // ============================
+  function getHeaderMap(table) {
+    const result = { producto: -1, ancho: -1, alto: -1, tipoRango: -1, precio: -1 };
+    const headerRow = table.tHead ? table.tHead.rows[0] : table.querySelector('thead tr') || table.querySelector('tr');
+    if (!headerRow) return result;
+    const ths = headerRow.querySelectorAll('th,td');
+    const synonyms = {
+      producto: ['producto', 'material'],
+      ancho: ['ancho', 'width'],
+      alto: ['alto', 'largo', 'height'],
+      tipoRango: ['tipo de rango', 'tipo', 'rango', 'desde/hasta', 'desde', 'hasta'],
+      precio: ['precio', 'precio / m2', 'precio m2', 'precio por m2', 'precio/m2', 'valor', 'valor / m2']
+    };
+    ths.forEach((cell, idx) => {
+      const t = normalizeText(cell.textContent);
+      for (const key of Object.keys(synonyms)) {
+        if (result[key] !== -1) continue;
+        if (synonyms[key].some(s => t.includes(s))) {
+          result[key] = idx;
+        }
+      }
+    });
+    return result;
+  }
+
+  function findSectionContainerByTitle(title) {
+    if (!title) return null;
+    const normTitle = normalizeText(title);
+    const headings = document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for (const h of headings) {
+      if (normalizeText(h.textContent) === normTitle) {
+        const section = h.closest('section,article,div');
+        return section || h.parentElement || h;
+      }
+    }
+    return null;
+  }
+
+  function findRegistryTable(container) {
+    if (!container) return null;
+    const tables = container.querySelectorAll('table');
+    if (!tables || tables.length === 0) return null;
+    for (const table of tables) {
+      const map = getHeaderMap(table);
+      if (map.producto >= 0 && map.ancho >= 0 && map.alto >= 0 && map.tipoRango >= 0 && map.precio >= 0) {
+        return table;
+      }
+    }
+    return null;
+  }
+
+  function extractPriceRowsFromRegistry(title) {
+    const container = findSectionContainerByTitle(title);
+    if (!container) throw new Error(`No se encontró la sección con el título: "${title}".`);
+    const table = findRegistryTable(container);
+    if (!table) throw new Error(`No se encontró una tabla de registro de precios dentro de la sección "${title}".`);
+
+    const map = getHeaderMap(table);
+    const rows = [];
+    const allRows = table.querySelectorAll('tbody tr');
+    const dataRows = (allRows && allRows.length > 0) ? allRows : table.querySelectorAll('tr:not(:first-child)');
+
+    dataRows.forEach(tr => {
+      const cells = tr.querySelectorAll('td,th');
+      if (cells.length === 0) return;
+      const producto = (cells[map.producto] && cells[map.producto].textContent) ? cells[map.producto].textContent.trim() : '';
+      const ancho = parseFloatLocale(cells[map.ancho] ? cells[map.ancho].textContent : '');
+      const alto = parseFloatLocale(cells[map.alto] ? cells[map.alto].textContent : '');
+      const tipoRangoRaw = (cells[map.tipoRango] && cells[map.tipoRango].textContent) ? cells[map.tipoRango].textContent.trim() : '';
+      const precio = parseFloatLocale(cells[map.precio] ? cells[map.precio].textContent : '');
+
+      const tipoNorm = normalizeText(tipoRangoRaw);
+      let tipoRango = null;
+      if (tipoNorm.includes('desde')) tipoRango = 'DESDE';
+      else if (tipoNorm.includes('hasta')) tipoRango = 'HASTA';
+
+      if (!producto || !isFinite(ancho) || !isFinite(alto) || !tipoRango || !isFinite(precio)) {
+        return;
+      }
+      const areaRef = ancho * alto; // cm2
+      rows.push({
+        producto: producto.trim(),
+        anchoCm: ancho,
+        altoCm: alto,
+        tipoRango,
+        precioM2: precio,
+        areaRef
+      });
+    });
+
+    if (rows.length === 0) {
+      throw new Error(`La tabla de registro en "${title}" no contiene filas válidas (Producto, Ancho, Alto, Tipo de Rango, Precio / m2).`);
+    }
+
+    return rows;
+  }
+
+  // ============================
+  // Resolución de precio
+  // ============================
+  function findPrecioBasePorM2(producto, areaCm2, registros) {
+    const candidatos = registros.filter(r => normalizeText(r.producto) === normalizeText(producto));
+    if (candidatos.length === 0) {
+      throw new Error(`No hay registros de precio para el producto "${producto}".`);
+    }
+
+    const matches = candidatos.filter(r => {
+      if (r.tipoRango === 'DESDE') {
+        const min = r.areaRef;
+        const max = Number.POSITIVE_INFINITY;
+        return areaCm2 >= min && areaCm2 < max;
+      } else if (r.tipoRango === 'HASTA') {
+        const min = 1;
+        const max = r.areaRef;
+        return areaCm2 >= min && areaCm2 <= max;
+      }
+      return false;
+    });
+
+    if (matches.length === 0) {
+      throw new Error(`El área ${areaCm2} cm² queda fuera de los rangos definidos para "${producto}".`);
+    }
+    if (matches.length > 1) {
+      matches.sort((a, b) => {
+        if (a.tipoRango === 'HASTA' && b.tipoRango !== 'HASTA') return -1;
+        if (a.tipoRango !== 'HASTA' && b.tipoRango === 'HASTA') return 1;
+        if (a.tipoRango === 'HASTA' && b.tipoRango === 'HASTA') {
+          return a.areaRef - b.areaRef; // menor primero
+        }
+        if (a.tipoRango === 'DESDE' && b.tipoRango === 'DESDE') {
+          return b.areaRef - a.areaRef; // mayor primero
+        }
+        return Math.abs(a.areaRef - areaCm2) - Math.abs(b.areaRef - areaCm2);
+      });
+    }
+
+    return matches[0].precioM2;
+  }
+
+  // ============================
+  // Sincronización con Previsualización
+  // ============================
+  function syncPreviewProduct(producto) {
+    if (!producto) return;
+    const pv = config.selectors.preview;
+
+    // 1) Pintar el nombre en los elementos de texto del preview si existen
+    if (pv.productText) {
+      const nodes = document.querySelectorAll(pv.productText);
+      nodes.forEach(n => { n.textContent = producto; });
+    }
+
+    // 2) Marcar ítems de preview con data-product, quitando selección previa
+    if (pv.productItems) {
+      const items = document.querySelectorAll(pv.productItems);
+      const normSel = normalizeText(producto);
+      items.forEach(el => {
+        const value = normalizeText(el.getAttribute('data-product'));
+        const isMatch = value === normSel;
+        // Quitar posibles clases de selección comunes y setear aria
+        el.classList.toggle('is-selected', isMatch);
+        el.setAttribute('aria-checked', String(isMatch));
+      });
+    }
+
+    // 3) Si hay radios de material/producto en el preview, alinearlos al seleccionado
+    const radioGroups = [
+      ...document.querySelectorAll('input[type="radio"][name*="producto" i]'),
+      ...document.querySelectorAll('input[type="radio"][name*="material" i]')
+    ];
+    if (radioGroups.length) {
+      const normSel = normalizeText(producto);
+      radioGroups.forEach(r => {
+        // Comparar por label o por value
+        let labelText = '';
+        if (r.labels && r.labels.length > 0) {
+          labelText = (r.labels[0].textContent || '').trim();
+        } else {
+          const lbl = document.querySelector(`label[for="${r.id}"]`);
+          labelText = lbl ? (lbl.textContent || '').trim() : '';
+        }
+        const candidate = normalizeText(labelText || r.value || '');
+        const shouldCheck = candidate === normSel;
+        if (shouldCheck && !r.checked) {
+          r.checked = true;
+        }
+      });
+    }
+  }
+
+  // ============================
+  // Cálculo de la cotización
+  // ============================
+  function readValue(selector, defaultValue = null) {
+    const el = getEl(selector);
+    if (!el) return defaultValue;
+    const tag = (el.tagName || '').toLowerCase();
+    let v = null;
+    if (tag === 'input' || tag === 'select' || tag === 'textarea') {
+      v = ('value' in el) ? el.value : el.textContent;
+    } else {
+      v = el.textContent;
+    }
+    return v != null && String(v).trim() !== '' ? v : defaultValue;
+  }
+
+  function getChosenSectionTitle() {
+    const fromControl = readValue(config.selectors.quote.sectionTitleSource, null);
+    if (fromControl) return fromControl;
+    if (config.defaultRegistrySectionTitle) return config.defaultRegistrySectionTitle;
+    return null;
+  }
+
+  function calcularCotizacion() {
+    try {
+      showError('');
+
+      const sectionTitle = getChosenSectionTitle();
+      if (!sectionTitle) throw new Error('No se ha especificado el título de la sección de registro de precios.');
+
+      const registros = extractPriceRowsFromRegistry(sectionTitle);
+
+      const producto = getSelectedProductFromUI();
+      if (!producto) throw new Error('Seleccione el Producto/Material.');
+
+      // Sincronizar el material hacia el panel de previsualización
+      syncPreviewProduct(producto);
+
+      const anchoCm = parseFloatLocale(readValue(config.selectors.quote.widthCm));
+      const altoCm = parseFloatLocale(readValue(config.selectors.quote.heightCm));
+      if (!isFinite(anchoCm) || anchoCm <= 0) throw new Error('Ingrese Ancho (cm) válido.');
+      if (!isFinite(altoCm) || altoCm <= 0) throw new Error('Ingrese Alto (cm) válido.');
+
+      const cantidadRaw = parseFloatLocale(readValue(config.selectors.quote.quantity, '1'));
+      const cantidad = (isFinite(cantidadRaw) && cantidadRaw > 0) ? Math.round(cantidadRaw) : 1;
+
+      const areaCm2 = anchoCm * altoCm;
+      const precioBaseM2 = findPrecioBasePorM2(producto, areaCm2, registros);
+      const areaM2 = areaCm2 / 10000;
+
+      let subtotal = areaM2 * precioBaseM2 * cantidad;
+      if (!isFinite(subtotal) || subtotal < 0) subtotal = 0;
+
+      // Descuento
+      const discountType = (readValue(config.selectors.quote.discountType, '') || '').toString().toLowerCase();
+      const discountVal = parseFloatLocale(readValue(config.selectors.quote.discountValue, '0')) || 0;
+      let descuentoMonto = 0;
+      if (discountType === 'porcentaje' || discountType === 'percent' || discountType === '%') {
+        descuentoMonto = subtotal * (discountVal / 100);
+      } else if (discountType === 'monto' || discountType === 'fijo' || discountType === 'amount') {
+        descuentoMonto = discountVal;
+      }
+      if (!isFinite(descuentoMonto) || descuentoMonto < 0) descuentoMonto = 0;
+      if (descuentoMonto > subtotal) descuentoMonto = subtotal;
+
+      const netoFinal = subtotal - descuentoMonto;
+      const iva = netoFinal * config.ivaRate;
+      const total = netoFinal + iva;
+
+      // Salidas
+      setElementValueOrText(getEl(config.selectors.quote.subtotalOutput), formatNumber(subtotal, 2));
+      setElementValueOrText(getEl(config.selectors.quote.netoFinalOutput), formatNumber(netoFinal, 2));
+      setElementValueOrText(getEl(config.selectors.quote.ivaOutput), formatNumber(iva, 2));
+      setElementValueOrText(getEl(config.selectors.quote.totalOutput), formatNumber(total, 2));
+
+      return {
+        ok: true,
+        sectionTitle,
+        producto,
+        anchoCm,
+        altoCm,
+        cantidad,
+        areaCm2,
+        areaM2,
+        precioBaseM2,
+        subtotal,
+        descuentoMonto,
+        netoFinal,
+        iva,
+        total
+      };
+    } catch (err) {
+      showError(err.message || String(err));
+      return { ok: false, error: err };
+    }
+  }
+
+  // ============================
+  // Eventos
+  // ============================
+  function wireAutoCalc() {
+    const q = config.selectors.quote;
+
+    // Controles "tradicionales"
+    const baseSelectors = [
+      q.sectionTitleSource,
+      q.product,
+      q.widthCm,
+      q.heightCm,
+      q.quantity,
+      q.discountType,
+      q.discountValue
+    ].filter(Boolean);
+
+    const recalc = () => calcularCotizacion();
+
+    baseSelectors.forEach(sel => {
+      const el = getEl(sel);
+      if (!el) return;
+      const tag = (el.tagName || '').toLowerCase();
+      const ev = (tag === 'select') ? 'change' : 'input';
+      el.addEventListener(ev, recalc);
+      el.addEventListener('change', recalc);
+    });
+
+    // Auto-detección de radios de producto/material
+    const radioGroups = [
+      ...document.querySelectorAll('input[type="radio"][name*="producto" i]'),
+      ...document.querySelectorAll('input[type="radio"][name*="material" i]')
+    ];
+    radioGroups.forEach(r => {
+      r.addEventListener('change', recalc);
+      r.addEventListener('input', recalc);
+    });
+
+    // Primer cálculo
+    calcularCotizacion();
+  }
+
+  // API pública
+  window.CotizadorAreas = {
+    recalcular: calcularCotizacion,
+    setSectionTitle: function (title) {
+      const el = getEl(config.selectors.quote.sectionTitleSource);
+      if (el && 'value' in el) {
+        el.value = title;
+        calcularCotizacion();
+      } else {
+        config.defaultRegistrySectionTitle = title;
+        calcularCotizacion();
+      }
+    },
+    setIvaRate: function (rate) {
+      const r = parseFloat(rate);
+      if (isFinite(r) && r >= 0) {
+        config.ivaRate = r;
+        calcularCotizacion();
+      }
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', wireAutoCalc);
+})();(function () {
+  'use strict';
+
+  // ============================
+  // Configuración (ajusta selectores a tu UI)
+  // ============================
+  const config = {
+    ivaRate: 0.19,
+    defaultRegistrySectionTitle: null,
+    selectors: {
+      // Controles de cotización (en la página de cotización)
+      quote: {
+        // Opción 1: un SELECT/INPUT con el producto
+        product: '#producto-select',
+
+        // Opción 2: radios con nombre 'producto' o 'material' (autodetectados si product no existe)
+        // En caso de radios: se usará el label asociado o el value del radio como nombre del producto.
+
+        widthCm: '#ancho-cm',
+        heightCm: '#alto-cm',
+        quantity: '#cantidad',
+
+        discountType: '#descuento-tipo',      // 'porcentaje' | 'monto'
+        discountValue: '#descuento-valor',    // numérico
+
+        // Salidas
+        subtotalOutput: '#subtotal-neto',
+        netoFinalOutput: '#neto-final',
+        ivaOutput: '#iva',
+        totalOutput: '#total-final',
+
+        // Título de sección donde está la tabla de registro de precios (si se usa dentro de la misma página)
+        sectionTitleSource: '#seccion-precios-select',
+
+        // Caja opcional para errores
+        errorBox: '#cotizacion-error'
+      },
+
+      // Previsualización: si existe, se sincroniza el nombre del producto
+      preview: {
+        panel: '#previewSidebar',
+        productText: '#preview-producto, #previewProductoNombre, .preview-producto, [data-preview="producto"]',
+        // Si en el preview tienes elementos de producto con data-product="vinil imprimible", se marcarán
+        productItems: '[data-product]'
+      }
+    }
+  };
+
+  // ============================
+  // Utilidades
+  // ============================
+  function normalizeText(s) {
+    return (s || '')
+      .toString()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase();
+  }
+
+  function parseFloatLocale(s) {
+    if (typeof s === 'number') return s;
+    if (!s) return NaN;
+    const str = String(s).trim();
+    let clean = str.replace(/\s/g, '');
+    const comma = clean.indexOf(',');
+    const dot = clean.indexOf('.');
+    if (comma >= 0 && dot >= 0) {
+      if (comma > dot) {
+        clean = clean.replace(/\./g, '').replace(',', '.');
+      } else {
+        clean = clean.replace(/,/g, '');
+      }
+    } else if (comma >= 0) {
+      clean = clean.replace(',', '.');
+    }
+    clean = clean.replace(/[^0-9.\-]/g, '');
+    return parseFloat(clean);
+  }
+
+  function formatNumber(n, decimals = 2) {
+    if (!isFinite(n)) return '';
+    return n.toLocaleString('es-CL', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function getEl(selector) {
+    try {
+      if (!selector) return null;
+      return document.querySelector(selector);
+    } catch {
+      return null;
+    }
+  }
+
+  function setElementValueOrText(el, value) {
+    if (!el) return;
+    if ('value' in el) el.value = value;
+    else el.textContent = value;
+  }
+
+  function showError(message) {
+    const box = getEl(config.selectors.quote.errorBox);
+    if (box) {
+      box.textContent = message || '';
+      box.style.display = message ? '' : 'none';
+    } else if (message) {
+      console.warn('[Cotización] ' + message);
+    }
+  }
+
+  // ============================
+  // Lectura robusta del Producto seleccionado
+  // ============================
+  function getSelectedProductFromUI() {
+    // 1) Intentar select/input directo
+    const productSelector = config.selectors.quote.product;
+    const productEl = getEl(productSelector);
+    if (productEl) {
+      const tag = (productEl.tagName || '').toLowerCase();
+      let v = '';
+      if (tag === 'select') {
+        const opt = productEl.options[productEl.selectedIndex];
+        v = (opt && opt.text) ? opt.text : productEl.value;
+      } else {
+        v = productEl.value || productEl.textContent;
+      }
+      if (v && String(v).trim() !== '') return String(v).trim();
+    }
+
+    // 2) Intentar radios por nombre 'producto' o 'material'
+    const radioGroups = [
+      ...document.querySelectorAll('input[type="radio"][name*="producto" i]'),
+      ...document.querySelectorAll('input[type="radio"][name*="material" i]')
+    ];
+    if (radioGroups.length) {
+      const checked = radioGroups.find(r => r.checked);
+      if (checked) {
+        // Preferir label asociado; si no existe, usar el value
+        let labelText = '';
+        if (checked.labels && checked.labels.length > 0) {
+          labelText = (checked.labels[0].textContent || '').trim();
+        } else {
+          // fallback: buscar <label for=...>
+          const lbl = document.querySelector(`label[for="${checked.id}"]`);
+          labelText = lbl ? (lbl.textContent || '').trim() : '';
+        }
+        const productName = labelText || checked.value || '';
+        if (productName) return productName.trim();
+      }
+    }
+
+    return null;
+  }
+
+  // ============================
+  // Parsing de la tabla de registro de precios (misma página)
+  // ============================
+  function getHeaderMap(table) {
+    const result = { producto: -1, ancho: -1, alto: -1, tipoRango: -1, precio: -1 };
+    const headerRow = table.tHead ? table.tHead.rows[0] : table.querySelector('thead tr') || table.querySelector('tr');
+    if (!headerRow) return result;
+    const ths = headerRow.querySelectorAll('th,td');
+    const synonyms = {
+      producto: ['producto', 'material'],
+      ancho: ['ancho', 'width'],
+      alto: ['alto', 'largo', 'height'],
+      tipoRango: ['tipo de rango', 'tipo', 'rango', 'desde/hasta', 'desde', 'hasta'],
+      precio: ['precio', 'precio / m2', 'precio m2', 'precio por m2', 'precio/m2', 'valor', 'valor / m2']
+    };
+    ths.forEach((cell, idx) => {
+      const t = normalizeText(cell.textContent);
+      for (const key of Object.keys(synonyms)) {
+        if (result[key] !== -1) continue;
+        if (synonyms[key].some(s => t.includes(s))) {
+          result[key] = idx;
+        }
+      }
+    });
+    return result;
+  }
+
+  function findSectionContainerByTitle(title) {
+    if (!title) return null;
+    const normTitle = normalizeText(title);
+    const headings = document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for (const h of headings) {
+      if (normalizeText(h.textContent) === normTitle) {
+        const section = h.closest('section,article,div');
+        return section || h.parentElement || h;
+      }
+    }
+    return null;
+  }
+
+  function findRegistryTable(container) {
+    if (!container) return null;
+    const tables = container.querySelectorAll('table');
+    if (!tables || tables.length === 0) return null;
+    for (const table of tables) {
+      const map = getHeaderMap(table);
+      if (map.producto >= 0 && map.ancho >= 0 && map.alto >= 0 && map.tipoRango >= 0 && map.precio >= 0) {
+        return table;
+      }
+    }
+    return null;
+  }
+
+  function extractPriceRowsFromRegistry(title) {
+    const container = findSectionContainerByTitle(title);
+    if (!container) throw new Error(`No se encontró la sección con el título: "${title}".`);
+    const table = findRegistryTable(container);
+    if (!table) throw new Error(`No se encontró una tabla de registro de precios dentro de la sección "${title}".`);
+
+    const map = getHeaderMap(table);
+    const rows = [];
+    const allRows = table.querySelectorAll('tbody tr');
+    const dataRows = (allRows && allRows.length > 0) ? allRows : table.querySelectorAll('tr:not(:first-child)');
+
+    dataRows.forEach(tr => {
+      const cells = tr.querySelectorAll('td,th');
+      if (cells.length === 0) return;
+      const producto = (cells[map.producto] && cells[map.producto].textContent) ? cells[map.producto].textContent.trim() : '';
+      const ancho = parseFloatLocale(cells[map.ancho] ? cells[map.ancho].textContent : '');
+      const alto = parseFloatLocale(cells[map.alto] ? cells[map.alto].textContent : '');
+      const tipoRangoRaw = (cells[map.tipoRango] && cells[map.tipoRango].textContent) ? cells[map.tipoRango].textContent.trim() : '';
+      const precio = parseFloatLocale(cells[map.precio] ? cells[map.precio].textContent : '');
+
+      const tipoNorm = normalizeText(tipoRangoRaw);
+      let tipoRango = null;
+      if (tipoNorm.includes('desde')) tipoRango = 'DESDE';
+      else if (tipoNorm.includes('hasta')) tipoRango = 'HASTA';
+
+      if (!producto || !isFinite(ancho) || !isFinite(alto) || !tipoRango || !isFinite(precio)) {
+        return;
+      }
+      const areaRef = ancho * alto; // cm2
+      rows.push({
+        producto: producto.trim(),
+        anchoCm: ancho,
+        altoCm: alto,
+        tipoRango,
+        precioM2: precio,
+        areaRef
+      });
+    });
+
+    if (rows.length === 0) {
+      throw new Error(`La tabla de registro en "${title}" no contiene filas válidas (Producto, Ancho, Alto, Tipo de Rango, Precio / m2).`);
+    }
+
+    return rows;
+  }
+
+  // ============================
+  // Resolución de precio
+  // ============================
+  function findPrecioBasePorM2(producto, areaCm2, registros) {
+    const candidatos = registros.filter(r => normalizeText(r.producto) === normalizeText(producto));
+    if (candidatos.length === 0) {
+      throw new Error(`No hay registros de precio para el producto "${producto}".`);
+    }
+
+    const matches = candidatos.filter(r => {
+      if (r.tipoRango === 'DESDE') {
+        const min = r.areaRef;
+        const max = Number.POSITIVE_INFINITY;
+        return areaCm2 >= min && areaCm2 < max;
+      } else if (r.tipoRango === 'HASTA') {
+        const min = 1;
+        const max = r.areaRef;
+        return areaCm2 >= min && areaCm2 <= max;
+      }
+      return false;
+    });
+
+    if (matches.length === 0) {
+      throw new Error(`El área ${areaCm2} cm² queda fuera de los rangos definidos para "${producto}".`);
+    }
+    if (matches.length > 1) {
+      matches.sort((a, b) => {
+        if (a.tipoRango === 'HASTA' && b.tipoRango !== 'HASTA') return -1;
+        if (a.tipoRango !== 'HASTA' && b.tipoRango === 'HASTA') return 1;
+        if (a.tipoRango === 'HASTA' && b.tipoRango === 'HASTA') {
+          return a.areaRef - b.areaRef; // menor primero
+        }
+        if (a.tipoRango === 'DESDE' && b.tipoRango === 'DESDE') {
+          return b.areaRef - a.areaRef; // mayor primero
+        }
+        return Math.abs(a.areaRef - areaCm2) - Math.abs(b.areaRef - areaCm2);
+      });
+    }
+
+    return matches[0].precioM2;
+  }
+
+  // ============================
+  // Sincronización con Previsualización
+  // ============================
+  function syncPreviewProduct(producto) {
+    if (!producto) return;
+    const pv = config.selectors.preview;
+
+    // 1) Pintar el nombre en los elementos de texto del preview si existen
+    if (pv.productText) {
+      const nodes = document.querySelectorAll(pv.productText);
+      nodes.forEach(n => { n.textContent = producto; });
+    }
+
+    // 2) Marcar ítems de preview con data-product, quitando selección previa
+    if (pv.productItems) {
+      const items = document.querySelectorAll(pv.productItems);
+      const normSel = normalizeText(producto);
+      items.forEach(el => {
+        const value = normalizeText(el.getAttribute('data-product'));
+        const isMatch = value === normSel;
+        // Quitar posibles clases de selección comunes y setear aria
+        el.classList.toggle('is-selected', isMatch);
+        el.setAttribute('aria-checked', String(isMatch));
+      });
+    }
+
+    // 3) Si hay radios de material/producto en el preview, alinearlos al seleccionado
+    const radioGroups = [
+      ...document.querySelectorAll('input[type="radio"][name*="producto" i]'),
+      ...document.querySelectorAll('input[type="radio"][name*="material" i]')
+    ];
+    if (radioGroups.length) {
+      const normSel = normalizeText(producto);
+      radioGroups.forEach(r => {
+        // Comparar por label o por value
+        let labelText = '';
+        if (r.labels && r.labels.length > 0) {
+          labelText = (r.labels[0].textContent || '').trim();
+        } else {
+          const lbl = document.querySelector(`label[for="${r.id}"]`);
+          labelText = lbl ? (lbl.textContent || '').trim() : '';
+        }
+        const candidate = normalizeText(labelText || r.value || '');
+        const shouldCheck = candidate === normSel;
+        if (shouldCheck && !r.checked) {
+          r.checked = true;
+        }
+      });
+    }
+  }
+
+  // ============================
+  // Cálculo de la cotización
+  // ============================
+  function readValue(selector, defaultValue = null) {
+    const el = getEl(selector);
+    if (!el) return defaultValue;
+    const tag = (el.tagName || '').toLowerCase();
+    let v = null;
+    if (tag === 'input' || tag === 'select' || tag === 'textarea') {
+      v = ('value' in el) ? el.value : el.textContent;
+    } else {
+      v = el.textContent;
+    }
+    return v != null && String(v).trim() !== '' ? v : defaultValue;
+  }
+
+  function getChosenSectionTitle() {
+    const fromControl = readValue(config.selectors.quote.sectionTitleSource, null);
+    if (fromControl) return fromControl;
+    if (config.defaultRegistrySectionTitle) return config.defaultRegistrySectionTitle;
+    return null;
+  }
+
+  function calcularCotizacion() {
+    try {
+      showError('');
+
+      const sectionTitle = getChosenSectionTitle();
+      if (!sectionTitle) throw new Error('No se ha especificado el título de la sección de registro de precios.');
+
+      const registros = extractPriceRowsFromRegistry(sectionTitle);
+
+      const producto = getSelectedProductFromUI();
+      if (!producto) throw new Error('Seleccione el Producto/Material.');
+
+      // Sincronizar el material hacia el panel de previsualización
+      syncPreviewProduct(producto);
+
+      const anchoCm = parseFloatLocale(readValue(config.selectors.quote.widthCm));
+      const altoCm = parseFloatLocale(readValue(config.selectors.quote.heightCm));
+      if (!isFinite(anchoCm) || anchoCm <= 0) throw new Error('Ingrese Ancho (cm) válido.');
+      if (!isFinite(altoCm) || altoCm <= 0) throw new Error('Ingrese Alto (cm) válido.');
+
+      const cantidadRaw = parseFloatLocale(readValue(config.selectors.quote.quantity, '1'));
+      const cantidad = (isFinite(cantidadRaw) && cantidadRaw > 0) ? Math.round(cantidadRaw) : 1;
+
+      const areaCm2 = anchoCm * altoCm;
+      const precioBaseM2 = findPrecioBasePorM2(producto, areaCm2, registros);
+      const areaM2 = areaCm2 / 10000;
+
+      let subtotal = areaM2 * precioBaseM2 * cantidad;
+      if (!isFinite(subtotal) || subtotal < 0) subtotal = 0;
+
+      // Descuento
+      const discountType = (readValue(config.selectors.quote.discountType, '') || '').toString().toLowerCase();
+      const discountVal = parseFloatLocale(readValue(config.selectors.quote.discountValue, '0')) || 0;
+      let descuentoMonto = 0;
+      if (discountType === 'porcentaje' || discountType === 'percent' || discountType === '%') {
+        descuentoMonto = subtotal * (discountVal / 100);
+      } else if (discountType === 'monto' || discountType === 'fijo' || discountType === 'amount') {
+        descuentoMonto = discountVal;
+      }
+      if (!isFinite(descuentoMonto) || descuentoMonto < 0) descuentoMonto = 0;
+      if (descuentoMonto > subtotal) descuentoMonto = subtotal;
+
+      const netoFinal = subtotal - descuentoMonto;
+      const iva = netoFinal * config.ivaRate;
+      const total = netoFinal + iva;
+
+      // Salidas
+      setElementValueOrText(getEl(config.selectors.quote.subtotalOutput), formatNumber(subtotal, 2));
+      setElementValueOrText(getEl(config.selectors.quote.netoFinalOutput), formatNumber(netoFinal, 2));
+      setElementValueOrText(getEl(config.selectors.quote.ivaOutput), formatNumber(iva, 2));
+      setElementValueOrText(getEl(config.selectors.quote.totalOutput), formatNumber(total, 2));
+
+      return {
+        ok: true,
+        sectionTitle,
+        producto,
+        anchoCm,
+        altoCm,
+        cantidad,
+        areaCm2,
+        areaM2,
+        precioBaseM2,
+        subtotal,
+        descuentoMonto,
+        netoFinal,
+        iva,
+        total
+      };
+    } catch (err) {
+      showError(err.message || String(err));
+      return { ok: false, error: err };
+    }
+  }
+
+  // ============================
+  // Eventos
+  // ============================
+  function wireAutoCalc() {
+    const q = config.selectors.quote;
+
+    // Controles "tradicionales"
+    const baseSelectors = [
+      q.sectionTitleSource,
+      q.product,
+      q.widthCm,
+      q.heightCm,
+      q.quantity,
+      q.discountType,
+      q.discountValue
+    ].filter(Boolean);
+
+    const recalc = () => calcularCotizacion();
+
+    baseSelectors.forEach(sel => {
+      const el = getEl(sel);
+      if (!el) return;
+      const tag = (el.tagName || '').toLowerCase();
+      const ev = (tag === 'select') ? 'change' : 'input';
+      el.addEventListener(ev, recalc);
+      el.addEventListener('change', recalc);
+    });
+
+    // Auto-detección de radios de producto/material
+    const radioGroups = [
+      ...document.querySelectorAll('input[type="radio"][name*="producto" i]'),
+      ...document.querySelectorAll('input[type="radio"][name*="material" i]')
+    ];
+    radioGroups.forEach(r => {
+      r.addEventListener('change', recalc);
+      r.addEventListener('input', recalc);
+    });
+
+    // Primer cálculo
+    calcularCotizacion();
+  }
+
+  // API pública
+  window.CotizadorAreas = {
+    recalcular: calcularCotizacion,
+    setSectionTitle: function (title) {
+      const el = getEl(config.selectors.quote.sectionTitleSource);
+      if (el && 'value' in el) {
+        el.value = title;
+        calcularCotizacion();
+      } else {
+        config.defaultRegistrySectionTitle = title;
+        calcularCotizacion();
+      }
+    },
+    setIvaRate: function (rate) {
+      const r = parseFloat(rate);
+      if (isFinite(r) && r >= 0) {
+        config.ivaRate = r;
+        calcularCotizacion();
+      }
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', wireAutoCalc);
+})();(function () {
+  'use strict';
+
+  // ============================
+  // Configuración (ajusta selectores a tu UI)
+  // ============================
+  const config = {
+    ivaRate: 0.19,
+    defaultRegistrySectionTitle: null,
+    selectors: {
+      // Controles de cotización (en la página de cotización)
+      quote: {
+        // Opción 1: un SELECT/INPUT con el producto
+        product: '#producto-select',
+
+        // Opción 2: radios con nombre 'producto' o 'material' (autodetectados si product no existe)
+        // En caso de radios: se usará el label asociado o el value del radio como nombre del producto.
+
+        widthCm: '#ancho-cm',
+        heightCm: '#alto-cm',
+        quantity: '#cantidad',
+
+        discountType: '#descuento-tipo',      // 'porcentaje' | 'monto'
+        discountValue: '#descuento-valor',    // numérico
+
+        // Salidas
+        subtotalOutput: '#subtotal-neto',
+        netoFinalOutput: '#neto-final',
+        ivaOutput: '#iva',
+        totalOutput: '#total-final',
+
+        // Título de sección donde está la tabla de registro de precios (si se usa dentro de la misma página)
+        sectionTitleSource: '#seccion-precios-select',
+
+        // Caja opcional para errores
+        errorBox: '#cotizacion-error'
+      },
+
+      // Previsualización: si existe, se sincroniza el nombre del producto
+      preview: {
+        panel: '#previewSidebar',
+        productText: '#preview-producto, #previewProductoNombre, .preview-producto, [data-preview="producto"]',
+        // Si en el preview tienes elementos de producto con data-product="vinil imprimible", se marcarán
+        productItems: '[data-product]'
+      }
+    }
+  };
+
+  // ============================
+  // Utilidades
+  // ============================
+  function normalizeText(s) {
+    return (s || '')
+      .toString()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase();
+  }
+
+  function parseFloatLocale(s) {
+    if (typeof s === 'number') return s;
+    if (!s) return NaN;
+    const str = String(s).trim();
+    let clean = str.replace(/\s/g, '');
+    const comma = clean.indexOf(',');
+    const dot = clean.indexOf('.');
+    if (comma >= 0 && dot >= 0) {
+      if (comma > dot) {
+        clean = clean.replace(/\./g, '').replace(',', '.');
+      } else {
+        clean = clean.replace(/,/g, '');
+      }
+    } else if (comma >= 0) {
+      clean = clean.replace(',', '.');
+    }
+    clean = clean.replace(/[^0-9.\-]/g, '');
+    return parseFloat(clean);
+  }
+
+  function formatNumber(n, decimals = 2) {
+    if (!isFinite(n)) return '';
+    return n.toLocaleString('es-CL', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function getEl(selector) {
+    try {
+      if (!selector) return null;
+      return document.querySelector(selector);
+    } catch {
+      return null;
+    }
+  }
+
+  function setElementValueOrText(el, value) {
+    if (!el) return;
+    if ('value' in el) el.value = value;
+    else el.textContent = value;
+  }
+
+  function showError(message) {
+    const box = getEl(config.selectors.quote.errorBox);
+    if (box) {
+      box.textContent = message || '';
+      box.style.display = message ? '' : 'none';
+    } else if (message) {
+      console.warn('[Cotización] ' + message);
+    }
+  }
+
+  // ============================
+  // Lectura robusta del Producto seleccionado
+  // ============================
+  function getSelectedProductFromUI() {
+    // 1) Intentar select/input directo
+    const productSelector = config.selectors.quote.product;
+    const productEl = getEl(productSelector);
+    if (productEl) {
+      const tag = (productEl.tagName || '').toLowerCase();
+      let v = '';
+      if (tag === 'select') {
+        const opt = productEl.options[productEl.selectedIndex];
+        v = (opt && opt.text) ? opt.text : productEl.value;
+      } else {
+        v = productEl.value || productEl.textContent;
+      }
+      if (v && String(v).trim() !== '') return String(v).trim();
+    }
+
+    // 2) Intentar radios por nombre 'producto' o 'material'
+    const radioGroups = [
+      ...document.querySelectorAll('input[type="radio"][name*="producto" i]'),
+      ...document.querySelectorAll('input[type="radio"][name*="material" i]')
+    ];
+    if (radioGroups.length) {
+      const checked = radioGroups.find(r => r.checked);
+      if (checked) {
+        // Preferir label asociado; si no existe, usar el value
+        let labelText = '';
+        if (checked.labels && checked.labels.length > 0) {
+          labelText = (checked.labels[0].textContent || '').trim();
+        } else {
+          // fallback: buscar <label for=...>
+          const lbl = document.querySelector(`label[for="${checked.id}"]`);
+          labelText = lbl ? (lbl.textContent || '').trim() : '';
+        }
+        const productName = labelText || checked.value || '';
+        if (productName) return productName.trim();
+      }
+    }
+
+    return null;
+  }
+
+  // ============================
+  // Parsing de la tabla de registro de precios (misma página)
+  // ============================
+  function getHeaderMap(table) {
+    const result = { producto: -1, ancho: -1, alto: -1, tipoRango: -1, precio: -1 };
+    const headerRow = table.tHead ? table.tHead.rows[0] : table.querySelector('thead tr') || table.querySelector('tr');
+    if (!headerRow) return result;
+    const ths = headerRow.querySelectorAll('th,td');
+    const synonyms = {
+      producto: ['producto', 'material'],
+      ancho: ['ancho', 'width'],
+      alto: ['alto', 'largo', 'height'],
+      tipoRango: ['tipo de rango', 'tipo', 'rango', 'desde/hasta', 'desde', 'hasta'],
+      precio: ['precio', 'precio / m2', 'precio m2', 'precio por m2', 'precio/m2', 'valor', 'valor / m2']
+    };
+    ths.forEach((cell, idx) => {
+      const t = normalizeText(cell.textContent);
+      for (const key of Object.keys(synonyms)) {
+        if (result[key] !== -1) continue;
+        if (synonyms[key].some(s => t.includes(s))) {
+          result[key] = idx;
+        }
+      }
+    });
+    return result;
+  }
+
+  function findSectionContainerByTitle(title) {
+    if (!title) return null;
+    const normTitle = normalizeText(title);
+    const headings = document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for (const h of headings) {
+      if (normalizeText(h.textContent) === normTitle) {
+        const section = h.closest('section,article,div');
+        return section || h.parentElement || h;
+      }
+    }
+    return null;
+  }
+
+  function findRegistryTable(container) {
+    if (!container) return null;
+    const tables = container.querySelectorAll('table');
+    if (!tables || tables.length === 0) return null;
+    for (const table of tables) {
+      const map = getHeaderMap(table);
+      if (map.producto >= 0 && map.ancho >= 0 && map.alto >= 0 && map.tipoRango >= 0 && map.precio >= 0) {
+        return table;
+      }
+    }
+    return null;
+  }
+
+  function extractPriceRowsFromRegistry(title) {
+    const container = findSectionContainerByTitle(title);
+    if (!container) throw new Error(`No se encontró la sección con el título: "${title}".`);
+    const table = findRegistryTable(container);
+    if (!table) throw new Error(`No se encontró una tabla de registro de precios dentro de la sección "${title}".`);
+
+    const map = getHeaderMap(table);
+    const rows = [];
+    const allRows = table.querySelectorAll('tbody tr');
+    const dataRows = (allRows && allRows.length > 0) ? allRows : table.querySelectorAll('tr:not(:first-child)');
+
+    dataRows.forEach(tr => {
+      const cells = tr.querySelectorAll('td,th');
+      if (cells.length === 0) return;
+      const producto = (cells[map.producto] && cells[map.producto].textContent) ? cells[map.producto].textContent.trim() : '';
+      const ancho = parseFloatLocale(cells[map.ancho] ? cells[map.ancho].textContent : '');
+      const alto = parseFloatLocale(cells[map.alto] ? cells[map.alto].textContent : '');
+      const tipoRangoRaw = (cells[map.tipoRango] && cells[map.tipoRango].textContent) ? cells[map.tipoRango].textContent.trim() : '';
+      const precio = parseFloatLocale(cells[map.precio] ? cells[map.precio].textContent : '');
+
+      const tipoNorm = normalizeText(tipoRangoRaw);
+      let tipoRango = null;
+      if (tipoNorm.includes('desde')) tipoRango = 'DESDE';
+      else if (tipoNorm.includes('hasta')) tipoRango = 'HASTA';
+
+      if (!producto || !isFinite(ancho) || !isFinite(alto) || !tipoRango || !isFinite(precio)) {
+        return;
+      }
+      const areaRef = ancho * alto; // cm2
+      rows.push({
+        producto: producto.trim(),
+        anchoCm: ancho,
+        altoCm: alto,
+        tipoRango,
+        precioM2: precio,
+        areaRef
+      });
+    });
+
+    if (rows.length === 0) {
+      throw new Error(`La tabla de registro en "${title}" no contiene filas válidas (Producto, Ancho, Alto, Tipo de Rango, Precio / m2).`);
+    }
+
+    return rows;
+  }
+
+  // ============================
+  // Resolución de precio
+  // ============================
+  function findPrecioBasePorM2(producto, areaCm2, registros) {
+    const candidatos = registros.filter(r => normalizeText(r.producto) === normalizeText(producto));
+    if (candidatos.length === 0) {
+      throw new Error(`No hay registros de precio para el producto "${producto}".`);
+    }
+
+    const matches = candidatos.filter(r => {
+      if (r.tipoRango === 'DESDE') {
+        const min = r.areaRef;
+        const max = Number.POSITIVE_INFINITY;
+        return areaCm2 >= min && areaCm2 < max;
+      } else if (r.tipoRango === 'HASTA') {
+        const min = 1;
+        const max = r.areaRef;
+        return areaCm2 >= min && areaCm2 <= max;
+      }
+      return false;
+    });
+
+    if (matches.length === 0) {
+      throw new Error(`El área ${areaCm2} cm² queda fuera de los rangos definidos para "${producto}".`);
+    }
+    if (matches.length > 1) {
+      matches.sort((a, b) => {
+        if (a.tipoRango === 'HASTA' && b.tipoRango !== 'HASTA') return -1;
+        if (a.tipoRango !== 'HASTA' && b.tipoRango === 'HASTA') return 1;
+        if (a.tipoRango === 'HASTA' && b.tipoRango === 'HASTA') {
+          return a.areaRef - b.areaRef; // menor primero
+        }
+        if (a.tipoRango === 'DESDE' && b.tipoRango === 'DESDE') {
+          return b.areaRef - a.areaRef; // mayor primero
+        }
+        return Math.abs(a.areaRef - areaCm2) - Math.abs(b.areaRef - areaCm2);
+      });
+    }
+
+    return matches[0].precioM2;
+  }
+
+  // ============================
+  // Sincronización con Previsualización
+  // ============================
+  function syncPreviewProduct(producto) {
+    if (!producto) return;
+    const pv = config.selectors.preview;
+
+    // 1) Pintar el nombre en los elementos de texto del preview si existen
+    if (pv.productText) {
+      const nodes = document.querySelectorAll(pv.productText);
+      nodes.forEach(n => { n.textContent = producto; });
+    }
+
+    // 2) Marcar ítems de preview con data-product, quitando selección previa
+    if (pv.productItems) {
+      const items = document.querySelectorAll(pv.productItems);
+      const normSel = normalizeText(producto);
+      items.forEach(el => {
+        const value = normalizeText(el.getAttribute('data-product'));
+        const isMatch = value === normSel;
+        // Quitar posibles clases de selección comunes y setear aria
+        el.classList.toggle('is-selected', isMatch);
+        el.setAttribute('aria-checked', String(isMatch));
+      });
+    }
+
+    // 3) Si hay radios de material/producto en el preview, alinearlos al seleccionado
+    const radioGroups = [
+      ...document.querySelectorAll('input[type="radio"][name*="producto" i]'),
+      ...document.querySelectorAll('input[type="radio"][name*="material" i]')
+    ];
+    if (radioGroups.length) {
+      const normSel = normalizeText(producto);
+      radioGroups.forEach(r => {
+        // Comparar por label o por value
+        let labelText = '';
+        if (r.labels && r.labels.length > 0) {
+          labelText = (r.labels[0].textContent || '').trim();
+        } else {
+          const lbl = document.querySelector(`label[for="${r.id}"]`);
+          labelText = lbl ? (lbl.textContent || '').trim() : '';
+        }
+        const candidate = normalizeText(labelText || r.value || '');
+        const shouldCheck = candidate === normSel;
+        if (shouldCheck && !r.checked) {
+          r.checked = true;
+        }
+      });
+    }
+  }
+
+  // ============================
+  // Cálculo de la cotización
+  // ============================
+  function readValue(selector, defaultValue = null) {
+    const el = getEl(selector);
+    if (!el) return defaultValue;
+    const tag = (el.tagName || '').toLowerCase();
+    let v = null;
+    if (tag === 'input' || tag === 'select' || tag === 'textarea') {
+      v = ('value' in el) ? el.value : el.textContent;
+    } else {
+      v = el.textContent;
+    }
+    return v != null && String(v).trim() !== '' ? v : defaultValue;
+  }
+
+  function getChosenSectionTitle() {
+    const fromControl = readValue(config.selectors.quote.sectionTitleSource, null);
+    if (fromControl) return fromControl;
+    if (config.defaultRegistrySectionTitle) return config.defaultRegistrySectionTitle;
+    return null;
+  }
+
+  function calcularCotizacion() {
+    try {
+      showError('');
+
+      const sectionTitle = getChosenSectionTitle();
+      if (!sectionTitle) throw new Error('No se ha especificado el título de la sección de registro de precios.');
+
+      const registros = extractPriceRowsFromRegistry(sectionTitle);
+
+      const producto = getSelectedProductFromUI();
+      if (!producto) throw new Error('Seleccione el Producto/Material.');
+
+      // Sincronizar el material hacia el panel de previsualización
+      syncPreviewProduct(producto);
+
+      const anchoCm = parseFloatLocale(readValue(config.selectors.quote.widthCm));
+      const altoCm = parseFloatLocale(readValue(config.selectors.quote.heightCm));
+      if (!isFinite(anchoCm) || anchoCm <= 0) throw new Error('Ingrese Ancho (cm) válido.');
+      if (!isFinite(altoCm) || altoCm <= 0) throw new Error('Ingrese Alto (cm) válido.');
+
+      const cantidadRaw = parseFloatLocale(readValue(config.selectors.quote.quantity, '1'));
+      const cantidad = (isFinite(cantidadRaw) && cantidadRaw > 0) ? Math.round(cantidadRaw) : 1;
+
+      const areaCm2 = anchoCm * altoCm;
+      const precioBaseM2 = findPrecioBasePorM2(producto, areaCm2, registros);
+      const areaM2 = areaCm2 / 10000;
+
+      let subtotal = areaM2 * precioBaseM2 * cantidad;
+      if (!isFinite(subtotal) || subtotal < 0) subtotal = 0;
+
+      // Descuento
+      const discountType = (readValue(config.selectors.quote.discountType, '') || '').toString().toLowerCase();
+      const discountVal = parseFloatLocale(readValue(config.selectors.quote.discountValue, '0')) || 0;
+      let descuentoMonto = 0;
+      if (discountType === 'porcentaje' || discountType === 'percent' || discountType === '%') {
+        descuentoMonto = subtotal * (discountVal / 100);
+      } else if (discountType === 'monto' || discountType === 'fijo' || discountType === 'amount') {
+        descuentoMonto = discountVal;
+      }
+      if (!isFinite(descuentoMonto) || descuentoMonto < 0) descuentoMonto = 0;
+      if (descuentoMonto > subtotal) descuentoMonto = subtotal;
+
+      const netoFinal = subtotal - descuentoMonto;
+      const iva = netoFinal * config.ivaRate;
+      const total = netoFinal + iva;
+
+      // Salidas
+      setElementValueOrText(getEl(config.selectors.quote.subtotalOutput), formatNumber(subtotal, 2));
+      setElementValueOrText(getEl(config.selectors.quote.netoFinalOutput), formatNumber(netoFinal, 2));
+      setElementValueOrText(getEl(config.selectors.quote.ivaOutput), formatNumber(iva, 2));
+      setElementValueOrText(getEl(config.selectors.quote.totalOutput), formatNumber(total, 2));
+
+      return {
+        ok: true,
+        sectionTitle,
+        producto,
+        anchoCm,
+        altoCm,
+        cantidad,
+        areaCm2,
+        areaM2,
+        precioBaseM2,
+        subtotal,
+        descuentoMonto,
+        netoFinal,
+        iva,
+        total
+      };
+    } catch (err) {
+      showError(err.message || String(err));
+      return { ok: false, error: err };
+    }
+  }
+
+  // ============================
+  // Eventos
+  // ============================
+  function wireAutoCalc() {
+    const q = config.selectors.quote;
+
+    // Controles "tradicionales"
+    const baseSelectors = [
+      q.sectionTitleSource,
+      q.product,
+      q.widthCm,
+      q.heightCm,
+      q.quantity,
+      q.discountType,
+      q.discountValue
+    ].filter(Boolean);
+
+    const recalc = () => calcularCotizacion();
+
+    baseSelectors.forEach(sel => {
+      const el = getEl(sel);
+      if (!el) return;
+      const tag = (el.tagName || '').toLowerCase();
+      const ev = (tag === 'select') ? 'change' : 'input';
+      el.addEventListener(ev, recalc);
+      el.addEventListener('change', recalc);
+    });
+
+    // Auto-detección de radios de producto/material
+    const radioGroups = [
+      ...document.querySelectorAll('input[type="radio"][name*="producto" i]'),
+      ...document.querySelectorAll('input[type="radio"][name*="material" i]')
+    ];
+    radioGroups.forEach(r => {
+      r.addEventListener('change', recalc);
+      r.addEventListener('input', recalc);
+    });
+
+    // Primer cálculo
+    calcularCotizacion();
+  }
+
+  // API pública
+  window.CotizadorAreas = {
+    recalcular: calcularCotizacion,
+    setSectionTitle: function (title) {
+      const el = getEl(config.selectors.quote.sectionTitleSource);
+      if (el && 'value' in el) {
+        el.value = title;
+        calcularCotizacion();
+      } else {
+        config.defaultRegistrySectionTitle = title;
+        calcularCotizacion();
+      }
+    },
+    setIvaRate: function (rate) {
+      const r = parseFloat(rate);
+      if (isFinite(r) && r >= 0) {
+        config.ivaRate = r;
+        calcularCotizacion();
+      }
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', wireAutoCalc);
+})();
+        // Enviar un mensaje al padre (index.html) para que gestione la impresión.
+        // El padre clonará el contenido y llamará a window.print().
+        // Si se abre directamente, los estilos @media print se encargarán.
+        if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'print-iframe-content' }, '*');
+        } else {
+            setTimeout(() => window.print(), 150);
+        }
+    }
+
+    function safePrintOt() {
+        console.log('safePrintOt called'); // Debug log
+        if (__printingLock) {
+            console.log('Printing locked, returning');
+            return;
+        }
+        __printingLock = true;
+        try {
+            console.log('Activating OT sidebar and print styles');
+            // Asegurar que el panel OT esté activo y visible
+            otSidebar.classList.add('active');
+            document.body.classList.add('print-ot');
+            
+            // Verificar si estamos en un iframe
+            if (window.parent !== window) {
+                console.log('In iframe, sending message to parent');
+                // Enviar mensaje al padre para que maneje la impresión
+                window.parent.postMessage({ type: 'print-ot-content' }, '*');
+            } else {
+                console.log('Not in iframe, calling window.print() directly');
+                // Comportamiento original si se abre el archivo directamente
+                setTimeout(() => {
+                    window.print();
+                }, 200);
+            }
+        } catch (error) {
+            console.error('Error in safePrintOt:', error);
+        } finally { }
+    };
+
+    window.addEventListener('afterprint', () => {
+        document.body.classList.remove('print-ot');
+        // small delay to avoid race with other click handlers
+        setTimeout(() => { __printingLock = false; }, 60);
+    });
+
+    </script>
+
+        <!-- Global autocomplete popup placed in body so we can position it beside the sidebar -->
+        <div id="autocompletePopup" class="autocomplete-popup hidden" style="position:fixed; width:350px; max-height:400px; overflow-y:auto; z-index:9999; pointer-events:auto; background-color:#2c313c; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.5); border:1px solid #383838; padding:8px;"></div>
+
+    </body>
+    </html>
